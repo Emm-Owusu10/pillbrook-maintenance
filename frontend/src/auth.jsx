@@ -9,6 +9,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   // What this person's role may do. The server decides; the screens only follow.
   const [permissions, setPermissions] = useState([]);
+  // True while the person signed in with a temporary password and has not yet chosen their own.
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const [notice, setNotice] = useState("");
   // True after the person pressed Sign out, so protected pages send them home, not to the sign-in page.
   const [signedOutOnPurpose, setSignedOutOnPurpose] = useState(false);
@@ -17,6 +19,7 @@ export function AuthProvider({ children }) {
     setCsrfToken(data.csrf_token);
     setUser(data.user);
     setPermissions(Array.isArray(data.permissions) ? data.permissions : []);
+    setMustChangePassword(Boolean(data.must_change_password));
     setStatus("signedIn");
     setNotice("");
     setSignedOutOnPurpose(false);
@@ -26,6 +29,7 @@ export function AuthProvider({ children }) {
     setCsrfToken(null);
     setUser(null);
     setPermissions([]);
+    setMustChangePassword(false);
     setStatus("signedOut");
   }, []);
 
@@ -79,13 +83,29 @@ export function AuthProvider({ children }) {
     setSignedOutOnPurpose(true);
   }, [applySignedOut]);
 
+  // Called after the server accepted a new password, so the screens stop asking for one.
+  const markPasswordChanged = useCallback(() => setMustChangePassword(false), []);
+
   const can = useCallback((permission) => permissions.includes(permission), [permissions]);
   const clearNotice = useCallback(() => setNotice(""), []);
   const retry = useCallback(() => check(), [check]);
 
   const value = useMemo(
-    () => ({ status, user, permissions, can, notice, signedOutOnPurpose, clearNotice, signIn, signOut, retry }),
-    [status, user, permissions, can, notice, signedOutOnPurpose, clearNotice, signIn, signOut, retry],
+    () => ({
+      status,
+      user,
+      permissions,
+      can,
+      mustChangePassword,
+      markPasswordChanged,
+      notice,
+      signedOutOnPurpose,
+      clearNotice,
+      signIn,
+      signOut,
+      retry,
+    }),
+    [status, user, permissions, can, mustChangePassword, markPasswordChanged, notice, signedOutOnPurpose, clearNotice, signIn, signOut, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

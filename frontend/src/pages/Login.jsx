@@ -123,6 +123,9 @@ function LoginForm() {
         </button>
       </form>
       <p>
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
+      <p>
         New here? <Link to="/register">Create an account</Link>
       </p>
     </section>

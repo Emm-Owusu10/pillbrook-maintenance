@@ -1,3 +1,5 @@
+import { useLocation } from "react-router";
+
 import { useAuth } from "../auth.jsx";
 import { roleLabel } from "../roles.js";
 import SessionGate from "../SessionGate.jsx";
@@ -19,10 +21,17 @@ export default function Home() {
 
 function HomeContent() {
   const { status, user } = useAuth();
+  const location = useLocation();
+  const notice = location.state?.notice; // for example "Your password has been changed."
 
   if (status === "signedIn") {
     return (
       <section>
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
         <h1>Welcome, {user.name}</h1>
         <p>You are signed in as {roleLabel(user.role)}.</p>
         <p>Reporting and tracking faults arrive in the next steps.</p>

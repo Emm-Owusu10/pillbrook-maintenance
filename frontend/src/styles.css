@@ -90,6 +90,7 @@ h2 {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;
+  margin-left: auto;
 }
 
 .site-header a:focus-visible,
@@ -404,4 +405,28 @@ button:disabled {
   .step-list {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+
+/* ---- Temporary password (Administrator) ---- */
+
+.temp-code {
+  margin: 1rem 0;
+  padding: 1rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: clamp(1.4rem, 6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  word-break: break-all;
+  color: var(--navy);
+  background: var(--soft);
+  border: 2px dashed var(--navy);
+  border-radius: 12px;
+}
+
+.warning {
+  padding: 0.5rem 0.75rem;
+  background: #fff8e6;
+  border-left: 4px solid #b45309;
 }

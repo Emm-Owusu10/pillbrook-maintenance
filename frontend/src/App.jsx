@@ -5,17 +5,23 @@ import { useAuth } from "./auth.jsx";
 import BrandMark from "./BrandMark.jsx";
 import { NAV_ITEMS, visibleNavItems } from "./navigation.js";
 import Account from "./pages/Account.jsx";
+import AdminResetPassword from "./pages/AdminResetPassword.jsx";
+import ChangePassword from "./pages/ChangePassword.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Register from "./pages/Register.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 import Status from "./pages/Status.jsx";
 import VerifyEmail from "./pages/VerifyEmail.jsx";
 import PageLayout from "./PageLayout.jsx";
 import RequireAuth from "./RequireAuth.jsx";
+import RequirePermission from "./RequirePermission.jsx";
 import { roleLabel } from "./roles.js";
 
-function Header() {
+// `restricted` is for someone who must choose a new password first: only their name and Sign out are shown.
+function Header({ restricted = false }) {
   const auth = useAuth();
   const { status, user, signOut } = auth;
   const navigate = useNavigate();
@@ -38,16 +44,18 @@ function Header() {
         <BrandMark />
         Pill Brook Facility Maintenance
       </p>
-      <nav aria-label="Main">
-        <Link to="/">Home</Link>
-        <Link to="/status">System status</Link>
-        {visibleNavItems(NAV_ITEMS, auth).map((item) => (
-          <Link key={item.to} to={item.to}>
-            {item.label}
-          </Link>
-        ))}
-        {status === "signedOut" && <Link to="/login">Sign in</Link>}
-      </nav>
+      {!restricted && (
+        <nav aria-label="Main">
+          <Link to="/">Home</Link>
+          <Link to="/status">System status</Link>
+          {visibleNavItems(NAV_ITEMS, auth).map((item) => (
+            <Link key={item.to} to={item.to}>
+              {item.label}
+            </Link>
+          ))}
+          {status === "signedOut" && <Link to="/login">Sign in</Link>}
+        </nav>
+      )}
       {status === "signedIn" && (
         <div className="user-bar">
           <span>
@@ -68,6 +76,20 @@ function Header() {
 }
 
 export default function App() {
+  const { status, mustChangePassword } = useAuth();
+
+  // A person on a temporary password sees nothing but the page where they choose their own.
+  if (status === "signedIn" && mustChangePassword) {
+    return (
+      <>
+        <Header restricted />
+        <main className="page">
+          <ChangePassword forced />
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <Header />
@@ -77,9 +99,20 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/status" element={<Status />} />
           <Route element={<RequireAuth />}>
             <Route path="/account" element={<Account />} />
+            <Route path="/change-password" element={<ChangePassword />} />
+            <Route
+              path="/admin/reset-password"
+              element={
+                <RequirePermission permission="manage_users">
+                  <AdminResetPassword />
+                </RequirePermission>
+              }
+            />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

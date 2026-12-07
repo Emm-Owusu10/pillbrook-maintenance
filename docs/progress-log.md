@@ -315,3 +315,33 @@ afterwards and the new password accepted.
 
 - Repository scan for committed secrets (SR10): no source control in use yet.
 - `requirements.lock.txt` includes development tools. A production-only list comes in Phase 6.
+## Step 2.6b: Password screens (18 to 19 November)
+
+**Built:** Change password page (current password, new password twice, the rules above the new-password box,
+"Show passwords"), with a wrong current password reported next to that box and a lock message with its wait;
+a forced change for someone who signed in with a temporary password (the header shows only their name and Sign
+out, no menu, and every address shows the same page until they succeed); Forgot password page that asks the server
+whether reset by email is possible and shows only the instruction that works today; Choose a new password page
+for emailed links (the code is taken out of the address bar at once and kept only in memory); an Administrator
+"Reset a password" page that shows the temporary password once, with a warning and no Copy button, and clears it
+on Done or when the page is left; header links "Change password" (everyone signed in) and "Reset a password"
+(only people who may manage users); a notice on the home page after a change; a "Forgot your password?" link on
+Sign in.
+
+**Files:** `PasswordRules.jsx`, `pages/ChangePassword.jsx`, `pages/ForgotPassword.jsx`, `pages/ResetPassword.jsx`,
+`pages/AdminResetPassword.jsx` (new); `auth.jsx`, `navigation.js`, `App.jsx`, `pages/Home.jsx`, `pages/Login.jsx`,
+`styles.css` (changed); tests `pages/ChangePassword.test.jsx` (12), `forcedChange.test.jsx` (5),
+`pages/ForgotPassword.test.jsx` (7), `pages/ResetPassword.test.jsx` (10), `pages/AdminResetPassword.test.jsx` (10).
+No new packages; the backend did not change.
+
+**Results:** 140 frontend tests passed in 18 files; build 46 modules, 291 kB (90 kB compressed); `npm audit` 0
+vulnerabilities. Checked in the browser: reset by emailed link (outbox email, the code removed from the address bar,
+password changed, sign-in with the new one); the Administrator's temporary password screen; a forced change after
+signing in with a temporary password; a voluntary change; the Forgot page with email off.
+
+**Notes and fixes:**
+- The Change password link is in the header menu, not on the My account page, because that page's text was not at
+  hand when the step was written. It can be added later.
+- At a window 1,918 px wide the five header links push the name and Sign out onto a second row; a one-line style
+  change right-aligns them.
+- One test file was saved as `ForcedChanged.test.jsx` instead of `forcedChange.test.jsx` and was renamed.
