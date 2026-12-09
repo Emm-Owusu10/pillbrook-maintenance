@@ -143,6 +143,7 @@ No new packages.
 - `/docs` moved to `/api/docs` earlier (D25); the old address returns 404.
 - `pip-audit`: no known vulnerabilities. `bandit`: 0 issues in 877 lines.
 - Password list: Git reports `i/lf w/lf attr/-text`; `.gitattributes` keeps its line endings unchanged.
+
 ## Step 2.2b: Login screens (2 November)
 
 **Built:** sign-in state for the whole app, kept in memory only; login page with labelled fields, a
@@ -173,6 +174,7 @@ a retry screen when the server cannot be reached; the home page greets a signed-
 - `backend/.env` was found with a malformed line 21 (`.env line 21 is not in KEY=VALUE form`), so the
   backend refused to start. The configuration check worked as designed. Fixed by correcting the file.
 - The cause of the problem was a copy-paste error: the line was meant to be a comment, but the `#` was missing.
+
 ## Step 2.3: Role-based access control (5 November)
 
 **Built:** Chapter Three's permission table (Table 3.3) as code (13 permissions, read-only at run time);
@@ -224,25 +226,6 @@ folder is ignored by Git.
   real `.env`, so the default (`off`) applied. Adding the setting made the refusal appear.
 - The outbox command was first run from the project root instead of `backend`, giving
   `No module named 'app'`.
-## Step 2.5b: Register and confirm-email screens (16 to 17 November)
-
-**Built:** a Register page (name, email, password typed twice, "Show passwords", farm access code shown as
-typed and capitalised, the password rules listed above the password box); messages placed next to the right
-field, and separate messages for a wrong code, closed registration, a pause (with the wait), an address already
-registered and a lost connection; the password boxes are emptied only when the server refused the password;
-after registering, a notice on the sign-in page, or a "Check your email" page with a resend form when
-verification is on; a "Confirm your email" page that reads the one-time code from the link, removes it from the
-address bar at once and sends it once; "Create an account" links on the sign-in page and the home page.
-
-**Files:** `ResendVerification.jsx`, `pages/Register.jsx`, `pages/VerifyEmail.jsx` (new); `pages/Login.jsx`,
-`pages/Home.jsx`, `App.jsx`, `styles.css` (changed); tests `ResendVerification.test.jsx` (4),
-`pages/VerifyEmail.test.jsx` (9), `pages/Register.test.jsx` (17). No new packages; the backend did not change.
-
-**Results:** 89 frontend tests passed in 12 files; build 35 modules, 275 kB (87 kB compressed); `npm audit` 0
-vulnerabilities. Checked in the browser: the rules above the password box, "Show passwords", the access code
-turning to capitals, registration with verification off (notice on sign-in), registration with verification on
-(Check your email, link from the outbox, the code removed from the address bar, a second use of the link refused).
-
 
 ## Step 2.5a: Registration, farm access code, email verification: the API (13 to 14 November)
 
@@ -262,7 +245,7 @@ while verification is off; migration 0004 (`farm_settings`, `auth_tokens`); `PUB
 `test_auth_api.py`, `test_permissions.py`, `test_database.py` (changed). New package: `cryptography` 50.0.2.
 
 **Results:** 252 backend tests passed; migration 0004 applied; `pip-audit` clean; `bandit` 0 issues; a test
-person registered as an unverified Farm User; the stored access code starts `gAAAA`; a repeat registration
+person registered as an unverified Staff; the stored access code starts `gAAAA`; a repeat registration
 returned the duplicate-address answer.
 
 **Problems and fixes:**
@@ -275,6 +258,48 @@ returned the duplicate-address answer.
   test names, so it was moved to the line above.
 - A first registration was refused because the password contained words from the person's name and email.
   The rule worked as designed.
+
+## Step 2.5b: Register and confirm-email screens (16 to 17 November)
+
+**Built:** a Register page (name, email, password typed twice, "Show passwords", farm access code shown as
+typed and capitalised, the password rules listed above the password box); messages placed next to the right
+field, and separate messages for a wrong code, closed registration, a pause (with the wait), an address already
+registered and a lost connection; the password boxes are emptied only when the server refused the password;
+after registering, a notice on the sign-in page, or a "Check your email" page with a resend form when
+verification is on; a "Confirm your email" page that reads the one-time code from the link, removes it from the
+address bar at once and sends it once; "Create an account" links on the sign-in page and the home page.
+
+**Files:** `ResendVerification.jsx`, `pages/Register.jsx`, `pages/VerifyEmail.jsx` (new); `pages/Login.jsx`,
+`pages/Home.jsx`, `App.jsx`, `styles.css` (changed); tests `ResendVerification.test.jsx` (4),
+`pages/VerifyEmail.test.jsx` (9), `pages/Register.test.jsx` (17). No new packages; the backend did not change.
+
+**Results:** 89 frontend tests passed in 12 files; build 35 modules, 275 kB (87 kB compressed); `npm audit` 0
+vulnerabilities. Checked in the browser: the rules above the password box, "Show passwords", the access code
+turning to capitals, registration with verification off (notice on sign-in), registration with verification on
+(Check your email, link from the outbox, the code removed from the address bar, a second use of the link refused).
+
+## Brand styling and landing page (17 November)
+
+**Built:** a stylesheet whose colours are variables measured from the Pill Brook logo (navy `#141444`, orange
+`#EC6C3C`, plus a brighter blue `#1F4FBF`); a navy header with a sun-and-fish mark on every page; a full-width
+landing page for signed-out visitors (headline, "Create an account" and "Sign in" buttons, artwork, a wave into a
+three-step "How it works"); a page layout that keeps every other page in the simple 40 rem container.
+
+**Files:** `BrandMark.jsx`, `HeroArt.jsx`, `PageLayout.jsx`, `pages/Landing.jsx`, `pages/Home.test.jsx` (new);
+`App.jsx`, `pages/Home.jsx`, `styles.css` (changed). No new packages; the backend did not change.
+
+**Results:** 96 frontend tests passed in 13 files; build 39 modules, 279 kB (88 kB compressed); `npm audit` 0
+vulnerabilities; every text and background pairing in the palette passes the 4.5:1 contrast standard (white on the
+orange button would have failed at 3.1:1, so the buttons use navy text at 5.6:1); screenshots checked at desktop
+width and at 400 px wide.
+
+**Problems and fixes:**
+- The logo's accent is orange, not yellow as first described. The orange was used, and a yellow is one line
+  (`--accent`).
+- In my first preview the small fish in the artwork was cut off at the bottom of its frame; it was moved up inside
+  the frame.
+- The browser console shows one "401 (Unauthorized)" on the signed-out landing page. It is the correct answer to
+  "who is signed in?" for a visitor and cannot be silenced from page code.
 
 ## Step 2.6a: Password reset: the API and the server command (17 to 18 November)
 
@@ -310,11 +335,6 @@ afterwards and the new password accepted.
 - The command first said the temporary password "works once". It stays valid for 24 hours or until it is replaced,
   and the message now says so (decision D79).
 
-
-## Unresolved
-
-- Repository scan for committed secrets (SR10): no source control in use yet.
-- `requirements.lock.txt` includes development tools. A production-only list comes in Phase 6.
 ## Step 2.6b: Password screens (18 to 19 November)
 
 **Built:** Change password page (current password, new password twice, the rules above the new-password box,
@@ -345,3 +365,36 @@ signing in with a temporary password; a voluntary change; the Forgot page with e
 - At a window 1,918 px wide the five header links push the name and Sign out onto a second row; a one-line style
   change right-aligns them.
 - One test file was saved as `ForcedChanged.test.jsx` instead of `forcedChange.test.jsx` and was renamed.
+## Step 2.7a: User management and the access code: the API (9 December)
+
+**Built:** an Administrator-only list of everyone (`GET /api/admin/users`) with search (name or email, case-insensitive,
+`%` and `_` treated literally), role and status filters, sorted by name and holding no password data; changing a
+person's role, which applies from their next request; deactivating and reactivating an account (deactivating signs the
+person out everywhere and cancels reset links; nothing is ever deleted); rules that nobody can change or deactivate
+their own account and that there is always at least one active Administrator, enforced with a lock on the
+Administrator rows so two simultaneous changes cannot race past it; any number of Facility Managers; the farm access
+code can be viewed by the Facility Manager and the Administrator (each look recorded, never the code, reply not kept)
+and changed only by the Administrator (generated, or typed with 10 to 32 letters or digits). New audit events:
+`role_changed`, `account_deactivated`, `account_reactivated`, `access_code_viewed`.
+
+**Files:** `app/account_rules.py`, `app/farm_api.py` (new); `app/admin_users.py`, `app/farm.py`, `app/audit.py`,
+`app/schemas.py`, `app/main.py` (changed); tests `test_account_rules.py` (3), `test_admin_users_api.py` (17),
+`test_farm_api.py` (9). No new packages and no migration.
+
+**Results:** 325 backend tests passed (296 before, 29 new); `bandit` 0 issues in 2,075 lines; `pip-audit` clean after
+`filelock` was upgraded. Checked live from PowerShell: the user list, a filtered count, and the access-code state.
+
+**Problems and fixes:**
+- One of my tests looked for the word "password" in the user list and tripped over the legitimate field
+  `must_change_password`; it now checks that no hash is present (the exact list of fields was already checked).
+- `pip-audit` reported 30 advisories in `filelock` 4.2.4, which comes in through `pip-audit`'s own cache. It was
+  upgraded to 4.3.x and the lock file regenerated. The lock file also lists development tools, so Step 6 will create a
+  separate production list.
+- The label "Farm User" was renamed to "Staff" in the screens and documents; the stored value stays `user` (D93).
+
+
+## Unresolved
+
+- Repository scan for committed secrets (SR10): no source control in use yet.
+- `requirements.lock.txt` includes development tools. A production-only list comes in Phase 6.
+

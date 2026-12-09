@@ -26,6 +26,10 @@ RESET_BY_COMMAND = "password_reset_by_command"
 RESET_REQUESTED = "password_reset_requested"
 RESET_BY_LINK = "password_reset_by_link"
 OWN_CHANGE = "password_changed"
+ROLE_CHANGED = "role_changed"
+ACCOUNT_DEACTIVATED = "account_deactivated"
+ACCOUNT_REACTIVATED = "account_reactivated"
+ACCESS_CODE_VIEWED = "access_code_viewed"
 
 
 def record(

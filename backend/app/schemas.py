@@ -1,6 +1,6 @@
 import uuid
-
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -85,3 +85,35 @@ class TemporaryPasswordOut(BaseModel):
     email: str
     temporary_password: str
     expires_at: datetime
+
+
+
+
+class UserRowOut(BaseModel):
+    user_id: uuid.UUID
+    name: str
+    email: str
+    role: str
+    is_active: bool
+    email_verified: bool
+    must_change_password: bool
+    created_at: datetime
+
+
+class UserListOut(BaseModel):
+    users: list[UserRowOut]
+    total: int
+
+
+class RoleIn(BaseModel):
+    role: Literal["admin", "manager", "user"]
+
+
+class AccessCodeIn(BaseModel):
+    code: str | None = Field(default=None, max_length=64)
+
+
+class AccessCodeOut(BaseModel):
+    state: str  # "set", "not_set" or "unreadable"
+    access_code: str | None
+    updated_at: datetime | None

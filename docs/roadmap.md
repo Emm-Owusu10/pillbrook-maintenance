@@ -17,7 +17,7 @@ emailed link are built and tested, and stay off until email is turned on.
 | 2.4 | Mailer foundation: switched off or saved as files, safety checks, settings | Supports FR2, FR7 | Done |
 | 2.5 | Farm access code, registration, email verification built but off in production | FR1, FR2 (when email is on), FR3, SR8, SR9 | Done (2.5a API, 2.5b screens) |
 | 2.6 | Administrator-assisted reset with a one-time temporary password, a server command to recover the Administrator, and reset by emailed link built but off until email is on | FR7, FR8 | Done |
-| 2.7 | User management and access code management | FR9, FR10 | Not started |
+| 2.7 | User management and access code management | FR9, FR10 | Done |
 | Later | Real email sending: Resend with pbafish.com (for example notify.pbafish.com), daily cap, a built-in HTTPS call | Turns FR2 and FR7 on | Postponed |
 | 3.1 | Submit, validate, store requests | FR11, FR12, FR14 | Not started |
 | 3.2 | Photos: validation, metadata removal, private storage | FR13, SR7 | Not started |

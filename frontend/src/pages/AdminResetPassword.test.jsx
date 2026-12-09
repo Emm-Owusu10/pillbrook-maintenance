@@ -45,7 +45,7 @@ function typeEmail(value = "ama@farm-mail.org") {
 }
 
 describe("Administrator: reset a password", () => {
-  it("shows the header link to an Administrator but not to a Farm User", async () => {
+  it("shows the header link to an Administrator but not to a Staff", async () => {
     mockApi({ "GET /api/auth/me": jsonResponse(200, ADMIN_ME) });
     const first = renderAt("/");
     expect(await screen.findByRole("link", { name: "Reset a password" })).toBeTruthy();
@@ -57,7 +57,7 @@ describe("Administrator: reset a password", () => {
     expect(screen.queryByRole("link", { name: "Reset a password" })).toBeNull();
   });
 
-  it("tells a Farm User who opens the address that they do not have permission", async () => {
+  it("tells a Staff who opens the address that they do not have permission", async () => {
     mockApi({ "GET /api/auth/me": jsonResponse(200, ME) });
     renderAt();
     expect(await screen.findByRole("heading", { name: "You don't have permission" })).toBeTruthy();

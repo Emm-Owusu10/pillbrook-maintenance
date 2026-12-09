@@ -67,7 +67,7 @@ describe("App", () => {
     mockApi({ "GET /api/auth/me": jsonResponse(200, ME) });
     renderAt("/");
     expect(await screen.findByRole("heading", { name: "Welcome, Ama Mensah" })).toBeTruthy();
-    expect(screen.getByText("Ama Mensah (Farm User)")).toBeTruthy();
+    expect(screen.getByText("Ama Mensah (Staff)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "My account" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
@@ -105,6 +105,6 @@ describe("App", () => {
     renderAt("/account");
     expect(await screen.findByRole("heading", { name: "My account" })).toBeTruthy();
     expect(screen.getByText("ama@farm-mail.org")).toBeTruthy();
-    expect(screen.getByText("Farm User", { selector: "dd" })).toBeTruthy();
+    expect(screen.getByText("Staff", { selector: "dd" })).toBeTruthy();
   });
 });

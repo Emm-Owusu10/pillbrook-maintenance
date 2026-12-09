@@ -38,7 +38,7 @@ describe("permissions in the sign-in state", () => {
     expect(show("can-submit")).toBe("true");
   });
 
-  it("knows that a Farm User may not use Administrator functions", async () => {
+  it("knows that a Staff may not use Administrator functions", async () => {
     mockApi({ "GET /api/auth/me": jsonResponse(200, ME) });
     renderProbe();
     await waitForStatus("signedIn");

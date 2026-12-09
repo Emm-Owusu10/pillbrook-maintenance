@@ -1,6 +1,7 @@
-"""The farm's shared settings, starting with the access code (requirement FR1, decision D62)."""
+"""The farm's shared settings, starting with the access code (requirements FR1, FR10, decision D62)."""
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
@@ -14,16 +15,29 @@ logger = logging.getLogger("pillbrook.farm")
 ACCESS_CODE_KEY = "farm_access_code"
 
 
-def get_access_code(db: Session, secret_key: str) -> str | None:
-    """The current code, or None if none is set (registration stays closed) or it cannot be read."""
+@dataclass(frozen=True)
+class AccessCodeInfo:
+    state: str  # "not_set", "unreadable" or "set"
+    code: str | None
+    updated_at: datetime | None
+
+
+def describe_access_code(db: Session, secret_key: str) -> AccessCodeInfo:
+    """What is stored: nothing yet, something that cannot be read (SECRET_KEY changed), or the code."""
     row = db.get(FarmSetting, ACCESS_CODE_KEY)
     if row is None:
-        return None
+        return AccessCodeInfo("not_set", None, None)
     code = decrypt_code(secret_key, row.value_encrypted)
     if code is None:
         # Usually SECRET_KEY was changed. Registration stays closed until a new code is set.
         logger.warning("The stored farm access code cannot be read. Set a new one.")
-    return code
+        return AccessCodeInfo("unreadable", None, row.updated_at)
+    return AccessCodeInfo("set", code, row.updated_at)
+
+
+def get_access_code(db: Session, secret_key: str) -> str | None:
+    """The current code, or None if none is set (registration stays closed) or it cannot be read."""
+    return describe_access_code(db, secret_key).code
 
 
 def set_access_code(db: Session, secret_key: str, code: str, updated_by: uuid.UUID | None = None) -> str:

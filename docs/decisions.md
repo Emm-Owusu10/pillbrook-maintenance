@@ -6,8 +6,8 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 
 | ID | Decision | Reason |
 |---|---|---|
-| D1 | Three roles: Farm User, Facility Manager, Administrator. One role per account. Anyone, whatever the role, can report a fault. Repair workers do not use the system. | Matches how the farm works. The Facility Manager records repair work. |
-| D2 | Registration uses a farm access code and email verification, with rate limits. New accounts start as Farm User. | Open registration invites fake accounts; admin approval slows urgent reports. |
+| D1 | Three roles: Staff, Facility Manager, Administrator. One role per account. Anyone, whatever the role, can report a fault. Repair workers do not use the system. | Matches how the farm works. The Facility Manager records repair work. |
+| D2 | Registration uses a farm access code and email verification, with rate limits. New accounts start as Staff. | Open registration invites fake accounts; admin approval slows urgent reports. |
 | D3 | Login by email. Password reset by single-use, time-limited emailed link. Administrator-assisted reset as a fallback. | All farm workers are expected to have email. |
 | D4 | Request lifecycle: Open, In Progress, Fixed, Completed, Closed. The Facility Manager marks Fixed; only the reporter completes, or reopens with a reason. The Facility Manager or Administrator can close an unanswered Fixed request after N days. | A repair counts as finished when the reporter agrees. |
 | D5 | Only the Facility Manager starts action, records action, and marks Fixed. The Administrator does not. | Least privilege. |
@@ -106,6 +106,12 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D90 | The reset-link page reads its code from the part after `#`, replaces the address at once, keeps the code only in memory, sends it once with the new password, and does not use the link up when the password is refused. | The code is a secret for one hour. |
 | D91 | After a password change the person goes to the home page with "Your password has been changed."; after a reset by link they go to Sign in with "Your password has been changed. You can now sign in." | The first person is already signed in; the second is not. |
 | D92 | "Change password" is in the header menu for everyone signed in, and "Reset a password" only for people who may manage users. The Administrator link is temporary: Step 2.7 replaces it with a button on the user list. | One place to find each function; the menu follows the permissions the server sends. |
+| D93 | The role previously shown as "Farm User" is now shown as "Staff". Only the label changed; the stored value stays `user`, so the database, the permission table and the API are unchanged. | A person on the farm is staff, not a "user" of the system. A change to the stored value would need a migration for no visible benefit. |
+| D94 | An account is deactivated, never deleted. Deactivating ends all of the person's sign-ins and cancels their reset links; reactivating restores access. History and audit entries stay intact. | A mistaken deactivation can be undone, and reports and logs keep their author. Deletion waits for the data-retention decision (SR15). |
+| D95 | Nobody can change or deactivate their own account, and the server always keeps at least one active Administrator. The Administrator rows are locked while a change is made, so two changes at once cannot both succeed. Any number of Facility Managers is allowed. | The farm can never be left without an Administrator, and staff changes need no developer. |
+| D96 | The user list is one list without pages (a safety limit of 500; the system is built for 100 people), with search and role and status filters. A search for `%` or `_` finds those characters. | Simple for 100 people; filters replace page numbers. |
+| D97 | The farm access code is viewed by the Facility Manager and the Administrator and changed only by the Administrator. The screen asks for the code only when the person presses Show, each look is recorded (who, never the code) and the reply is marked not to be kept. | The code is shown deliberately, not left on a screen; the log shows who looked. |
+| D98 | A new access code is generated, or typed with 10 to 32 letters or digits. The old code stops working at once. A refused code leaves the old one in place. | The Administrator can replace the code whenever it has spread. |
 
 
 ## Render free tier (checked 27 to 28 October; re-check before deployment)
@@ -146,3 +152,4 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Chapter Three changes: the forced-change state and its screen, the Forgot password behaviour with email off and on, the Administrator's "Reset a password" screen and the no-copy rule, and the "Change password" menu link | Before the chapter is submitted |
 | Optional: a "Change password" link on the My account page | Step 2.7 or later |
 | Chapter Four screenshots still to take: Forgot password (email off and on), the reset-link page, the forced-change screen, a refused weak password, and the Administrator's temporary password (test accounts only) | Before the chapter is submitted |
+| Chapter Three text and diagrams: rename "Farm User" to "Staff" | Before the chapter is submitted |

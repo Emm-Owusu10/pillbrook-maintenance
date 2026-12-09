@@ -8,7 +8,7 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | POST | `/api/auth/login` | anyone | Body `{"email", "password"}` (JSON only). On success returns the user, the role's `permissions` and a CSRF token, and sets the session cookie |
 | GET | `/api/auth/me` | signed in | Returns the user, the role's `permissions` and the CSRF token |
 | POST | `/api/auth/logout` | signed in | Needs the `X-CSRF-Token` header. Ends the session and clears the cookie. Harmless if nobody is signed in |
-| POST | `/api/auth/register` | anyone | Body `{"name", "email", "password", "access_code"}`. Needs the farm access code. Creates a Farm User. Returns `verification_required` and `verification_email_sent` |
+| POST | `/api/auth/register` | anyone | Body `{"name", "email", "password", "access_code"}`. Needs the farm access code. Creates a Staff. Returns `verification_required` and `verification_email_sent` |
 | POST | `/api/auth/verify-email` | anyone | Body `{"token"}`. Confirms an address once with the code from an email |
 | POST | `/api/auth/resend-verification` | anyone | Body `{"email"}`. Always answers 202 with the same message |
 | GET | `/api/auth/options` | anyone | `{"email_reset_available": true or false}` |
@@ -16,6 +16,12 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | POST | `/api/auth/forgot-password` | anyone | Body `{"email"}`. Always answers 202 with the same message |
 | POST | `/api/auth/reset-password` | anyone | Body `{"token", "new_password"}` with the code from an emailed link. Returns 204 |
 | POST | `/api/admin/users/reset-password` | `manage_users` | Body `{"email"}` plus `X-CSRF-Token`. Returns the name, email, a one-time `temporary_password` and `expires_at` (`Cache-Control: no-store`) |
+| GET | `/api/admin/users` | `manage_users` | Query `q`, `role`, `status`. One list with `total`; no password data |
+| PUT | `/api/admin/users/{user_id}/role` | `manage_users` | Body `{"role"}` plus `X-CSRF-Token`. Returns the person's row |
+| POST | `/api/admin/users/{user_id}/deactivate` | `manage_users` | Plus `X-CSRF-Token`. Signs the person out everywhere |
+| POST | `/api/admin/users/{user_id}/reactivate` | `manage_users` | Plus `X-CSRF-Token` |
+| GET | `/api/farm/access-code` | `view_access_code` | `{"state", "access_code", "updated_at"}`; `Cache-Control: no-store`; each look is recorded |
+| PUT | `/api/farm/access-code` | `change_access_code` | Body `{"code"}` (optional; empty means generate) plus `X-CSRF-Token` |
 
 ## Answers to know
 
@@ -39,6 +45,10 @@ Sign-in and `/api/auth/me` now include `must_change_password`. While it is true,
 `/api/auth/me`, change password and sign-out answers `403` with "You must choose a new password before you
 continue." (a different message from the permission refusal). Wrong guesses at the current password on the change
 page answer `403` and count towards the same lock, which then answers `429`.
+`404` on the user functions means there is no such account. `409` means the change is not allowed: the person already
+has that role or state, or it would remove the last active Administrator. `400` means the Administrator tried to
+change or deactivate their own account. A code refused by the access-code function answers `422` with the field
+`code`.
 
 
 ## Sessions
