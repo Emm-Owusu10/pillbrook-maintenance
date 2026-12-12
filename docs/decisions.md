@@ -112,6 +112,12 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D96 | The user list is one list without pages (a safety limit of 500; the system is built for 100 people), with search and role and status filters. A search for `%` or `_` finds those characters. | Simple for 100 people; filters replace page numbers. |
 | D97 | The farm access code is viewed by the Facility Manager and the Administrator and changed only by the Administrator. The screen asks for the code only when the person presses Show, each look is recorded (who, never the code) and the reply is marked not to be kept. | The code is shown deliberately, not left on a screen; the log shows who looked. |
 | D98 | A new access code is generated, or typed with 10 to 32 letters or digits. The old code stops working at once. A refused code leaves the old one in place. | The Administrator can replace the code whenever it has spread. |
+| D99 | "Are you sure?" questions appear inside the page, not in a browser pop-up. They can be styled, read by screen readers, tested and used on a phone. Focus moves to the question when it opens, and returns to the control after Cancel. | Browser pop-ups cannot be tested or styled and are easy to dismiss by accident. |
+| D100 | The user list is one piece of markup that is a table on a computer and cards on a phone, changed by styles alone. | Nothing needs sideways scrolling on a 400 px screen, and one structure is tested once. |
+| D101 | Changing a role, deactivating and creating a temporary password each ask first; reactivating acts at once because it is harmless and can be undone. A refusal from the server appears inside the open question, which stays open. | Ask where a mistake costs something, and nowhere else. |
+| D102 | The access code is hidden until "Show code" is pressed (each look is recorded), disappears on "Hide code" or when the page is left, and the Administrator changes it after a question or by typing a code of their own. A Facility Manager can only look. | The code is shown deliberately and is never left on a screen. |
+| D103 | The temporary "Reset a password" page and header link were removed. Resetting a password is a button on each row of the Users page, with the same one-time display and no Copy button (D88). | Step 2.6b's page was a stand-in until the user list existed. |
+| D104 | After a change, the row on the Users page is updated in place and the list is refreshed from the server on the next search or filter, so a person just deactivated stays visible under an "Active" filter until the next search. | Keeps the page steady while the Administrator works through several changes. |
 
 
 ## Render free tier (checked 27 to 28 October; re-check before deployment)
@@ -153,3 +159,6 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Optional: a "Change password" link on the My account page | Step 2.7 or later |
 | Chapter Four screenshots still to take: Forgot password (email off and on), the reset-link page, the forced-change screen, a refused weak password, and the Administrator's temporary password (test accounts only) | Before the chapter is submitted |
 | Chapter Three text and diagrams: rename "Farm User" to "Staff" | Before the chapter is submitted |
+| Chapter Three changes: the user list, role change, deactivation and reactivation, the access code screen, in-page confirmations, and the rule that there is always one active Administrator | Before the chapter is submitted |
+| Chapter Four screenshots: the user table (desktop and phone), a role-change question, the access code hidden and shown, the temporary password screen (test accounts only) | Before the chapter is submitted |
+| Optional: show "Temporary password expired" on the Users page (needs the server to send the expiry) | Later |

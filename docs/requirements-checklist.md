@@ -15,8 +15,8 @@ Status as of the end of Step 1.3 (30 October 2026). Source: Chapter Three, revis
 | FR6 | Logout and idle session expiry | 2.2 | **Verified** | Sign-out tested in the API, the screens and the browser; idle (60 min) and absolute (12 h) expiry tested in the API; a notice is shown when a session ends |
 | FR7 | Password reset by emailed link | 2.6 (built); real sending later | **Built, tested, off** | 12 API tests and 10 screen tests; works end to end through the outbox; enabled by turning email on |
 | FR8 | Administrator-assisted password reset | 2.6 | **Verified** | 11 API tests, the forced-change rule, 10 Administrator screen tests, 5 forced-change tests, the server command, and browser checks |
-| FR9 | Administrator manages users | 2.7 | **API verified**; screens in 2.7b | 17 API tests: list, search, filters, role change, deactivate, reactivate, self-protection, last Administrator |
-| FR10 | Farm access code viewed and changed | 2.7 | **API verified**; screens in 2.7b | 9 API tests: who may view and change, each look recorded without the code, generate or type |
+| FR9 | Administrator manages users | 2.7 | **Verified** | 17 API tests, 23 screen tests, and browser checks: list, search, filters, role change, deactivate, reactivate, self-protection and the last Administrator |
+| FR10 | Farm access code viewed and changed | 2.7 | **Verified** | 9 API tests, 15 screen tests, and browser checks: who may view and change, each look recorded without the code, generate or type |
 | FR11 | Submit request with up to two photos | 3.1, 3.2 | Not started |
 | FR12 | Reject invalid input and name each problem | 3.1 | Not started (the error format that names each field is in place and tested) |
 | FR13 | Photo rules: type, size, metadata removal, private storage | 3.2 | Not started |

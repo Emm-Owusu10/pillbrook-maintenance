@@ -3,7 +3,8 @@
 export const NAV_ITEMS = [
   { to: "/account", label: "My account" },
   { to: "/change-password", label: "Change password" },
-  { to: "/admin/reset-password", label: "Reset a password", permission: "manage_users" },
+  { to: "/admin/users", label: "Users", permission: "manage_users" },
+  { to: "/farm/access-code", label: "Access code", permission: "view_access_code" },
 ];
 
 export function visibleNavItems(items, { status, can }) {

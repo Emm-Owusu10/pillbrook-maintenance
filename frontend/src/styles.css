@@ -410,7 +410,8 @@ button:disabled {
 
 /* ---- Temporary password (Administrator) ---- */
 
-.temp-code {
+.temp-code,
+.code-panel  {
   margin: 1rem 0;
   padding: 1rem;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -429,4 +430,185 @@ button:disabled {
   padding: 0.5rem 0.75rem;
   background: #fff8e6;
   border-left: 4px solid #b45309;
+}
+
+/* ---- Users and access code (Step 2.7b) ---- */
+
+.page.wide {
+  max-width: 72rem;
+}
+
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  background: #ffffff;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+
+.filters .field {
+  margin: 0;
+}
+
+.filters .field input[type="text"] {
+  min-width: 16rem;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table th,
+.users-table td {
+  padding: 0.75rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.users-table thead th {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.users-table tbody th {
+  font-weight: 700;
+}
+
+.users-table select {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  background: #ffffff;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0.35rem 0.25rem 0;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--soft);
+  border-radius: 999px;
+}
+
+.badge.off {
+  color: #7a0000;
+  background: #fde8e8;
+}
+
+.badge.warn {
+  color: #7a3b00;
+  background: #fff8e6;
+}
+
+.badge.you {
+  margin-left: 0.5rem;
+  color: #ffffff;
+  background: var(--navy);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button.secondary {
+  color: var(--blue);
+  background: #ffffff;
+  border: 2px solid var(--blue);
+}
+
+button.secondary:hover {
+  background: var(--soft);
+}
+
+button.danger {
+  background: #a40000;
+}
+
+button.danger:hover {
+  background: #7a0000;
+}
+
+.confirm {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: #ffffff;
+  border: 2px solid var(--navy);
+  border-radius: 8px;
+}
+
+.confirm:focus {
+  outline: 3px solid var(--blue);
+}
+
+.confirm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reveal {
+  margin-top: 0.75rem;
+}
+
+/* On a phone each person becomes a card, so nothing needs sideways scrolling. */
+@media (max-width: 52rem) {
+  .users-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .users-table,
+  .users-table tbody,
+  .users-table tr,
+  .users-table th,
+  .users-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .users-table tr {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .users-table th,
+  .users-table td {
+    padding: 0.25rem 0;
+    border: 0;
+  }
+
+  .users-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 }

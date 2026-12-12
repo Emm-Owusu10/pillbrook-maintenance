@@ -4,8 +4,8 @@ import { Link, Route, Routes, useNavigate } from "react-router";
 import { useAuth } from "./auth.jsx";
 import BrandMark from "./BrandMark.jsx";
 import { NAV_ITEMS, visibleNavItems } from "./navigation.js";
+import AccessCode from "./pages/AccessCode.jsx";
 import Account from "./pages/Account.jsx";
-import AdminResetPassword from "./pages/AdminResetPassword.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Home from "./pages/Home.jsx";
@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound.jsx";
 import Register from "./pages/Register.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Status from "./pages/Status.jsx";
+import Users from "./pages/Users.jsx";
 import VerifyEmail from "./pages/VerifyEmail.jsx";
 import PageLayout from "./PageLayout.jsx";
 import RequireAuth from "./RequireAuth.jsx";
@@ -106,15 +107,27 @@ export default function App() {
             <Route path="/account" element={<Account />} />
             <Route path="/change-password" element={<ChangePassword />} />
             <Route
-              path="/admin/reset-password"
+              path="/farm/access-code"
               element={
-                <RequirePermission permission="manage_users">
-                  <AdminResetPassword />
+                <RequirePermission permission="view_access_code">
+                  <AccessCode />
                 </RequirePermission>
               }
             />
           </Route>
           <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route element={<PageLayout wide />}>
+          <Route element={<RequireAuth />}>
+            <Route
+              path="/admin/users"
+              element={
+                <RequirePermission permission="manage_users">
+                  <Users />
+                </RequirePermission>
+              }
+            />
+          </Route>
         </Route>
       </Routes>
     </>

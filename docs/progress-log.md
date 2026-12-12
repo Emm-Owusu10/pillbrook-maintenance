@@ -365,6 +365,7 @@ signing in with a temporary password; a voluntary change; the Forgot page with e
 - At a window 1,918 px wide the five header links push the name and Sign out onto a second row; a one-line style
   change right-aligns them.
 - One test file was saved as `ForcedChanged.test.jsx` instead of `forcedChange.test.jsx` and was renamed.
+
 ## Step 2.7a: User management and the access code: the API (9 December)
 
 **Built:** an Administrator-only list of everyone (`GET /api/admin/users`) with search (name or email, case-insensitive,
@@ -392,9 +393,34 @@ and changed only by the Administrator (generated, or typed with 10 to 32 letters
   separate production list.
 - The label "Farm User" was renamed to "Staff" in the screens and documents; the stored value stays `user` (D93).
 
+## Step 2.7b: Users and access code screens (10 to 12 December)
+
+**Built:** a Users page (a table on a computer, cards on a phone) with search, role and status filters and, for
+each person other than yourself, a role selector, Reset password, Deactivate and Reactivate; every change except
+reactivating asks "Are you sure?" inside the page first (it can be cancelled, and focus returns to the control);
+the temporary password is shown once in the row with a warning and no Copy button; an Access code page where the
+code is hidden until Show code is pressed (each look is recorded), the Administrator can make a new code or type
+one, and a Facility Manager can only look; header links "Users" and "Access code" by permission. The temporary
+"Reset a password" page and link were removed.
+
+**Files:** `ConfirmPanel.jsx`, `TemporaryPasswordPanel.jsx`, `pages/Users.jsx`, `pages/AccessCode.jsx` (new);
+`App.jsx`, `PageLayout.jsx`, `navigation.js`, `styles.css` (changed); `pages/AdminResetPassword.jsx` and its test
+(removed); tests `pages/Users.test.jsx` (23), `pages/AccessCode.test.jsx` (15). No new packages; the backend did
+not change.
+
+**Results:** 168 frontend tests passed in 19 files (140 before, 10 retired, 38 new); build 49 modules, 301 kB
+(92 kB compressed); `npm audit` 0 vulnerabilities. Checked in the browser: the menu by role, search and filters,
+a role change with its question and cancel, deactivate and reactivate, reset password (shown once, no Copy button,
+gone after Done), the access code hidden until Show, make a new code, type my own code, the Facility Manager's
+view, and the phone layout.
+
+**Notes:**
+- The role label stays "Staff" (the stored value is `user`).
+- After a change the row is updated in place; the list is refreshed from the server on the next search or filter.
+- The Users page still shows "Temporary password pending" after the 24 hours have passed; showing "expired" would
+  need the server to send the expiry.
 
 ## Unresolved
 
 - Repository scan for committed secrets (SR10): no source control in use yet.
 - `requirements.lock.txt` includes development tools. A production-only list comes in Phase 6.
-
