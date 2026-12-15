@@ -22,6 +22,8 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | POST | `/api/admin/users/{user_id}/reactivate` | `manage_users` | Plus `X-CSRF-Token` |
 | GET | `/api/farm/access-code` | `view_access_code` | `{"state", "access_code", "updated_at"}`; `Cache-Control: no-store`; each look is recorded |
 | PUT | `/api/farm/access-code` | `change_access_code` | Body `{"code"}` (optional; empty means generate) plus `X-CSRF-Token` |
+| POST | `/api/requests` | `submit_request` | Body `{"title", "description", "location", "priority"}` plus `X-CSRF-Token`. Returns 201 with the report |
+| GET | `/api/requests/{request_id}` | `view_own_requests` | Your own report, or any report for the Facility Manager and Administrator; otherwise 404 |
 
 ## Answers to know
 
@@ -49,6 +51,10 @@ page answer `403` and count towards the same lock, which then answers `429`.
 has that role or state, or it would remove the last active Administrator. `400` means the Administrator tried to
 change or deactivate their own account. A code refused by the access-code function answers `422` with the field
 `code`.
+A report refused for its content answers `422` with a list of `{field, message}` entries, one per problem. `409`
+means an identical report was sent in the last two minutes (the message names it). `429` means 20 reports were sent
+in the last hour; `Retry-After` says how many seconds to wait. A report that does not exist and one that belongs to
+someone else both answer `404`, "There is no such request."
 
 
 ## Sessions

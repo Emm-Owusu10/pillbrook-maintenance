@@ -19,7 +19,7 @@ emailed link are built and tested, and stay off until email is turned on.
 | 2.6 | Administrator-assisted reset with a one-time temporary password, a server command to recover the Administrator, and reset by emailed link built but off until email is on | FR7, FR8 | Done |
 | 2.7 | User management and access code management | FR9, FR10 | Done | (2.7a API, 2.7b screens)
 | Later | Real email sending: Resend with pbafish.com (for example notify.pbafish.com), daily cap, a built-in HTTPS call | Turns FR2 and FR7 on | Postponed |
-| 3.1 | Submit, validate, store requests | FR11, FR12, FR14 | Not started |
+| 3.1 | Submit, validate, store requests | FR11, FR12, FR14 | Done |
 | 3.2 | Photos: validation, metadata removal, private storage | FR13, SR7 | Not started |
 | 3.3 | Own requests, edit window | FR15, FR16 | Not started |
 | 3.4 | In-app notifications for new requests | FR24, FR27 | Not started |

@@ -2,8 +2,8 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, String, Text, Uuid, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Identity, Index, Integer, String, Text, Uuid, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
 
@@ -96,3 +96,33 @@ class AuthToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MaintenanceRequest(Base):
+    """A fault reported by someone on the farm. The status moves from open to closed (Phase 3)."""
+
+    __tablename__ = "maintenance_requests"
+    __table_args__ = (
+        CheckConstraint("priority IN ('low', 'medium', 'high')", name="priority_allowed"),
+        CheckConstraint(
+            "status IN ('open', 'in_progress', 'fixed', 'completed', 'closed')", name="status_allowed"
+        ),
+        CheckConstraint("char_length(btrim(title)) >= 3", name="title_long_enough"),
+        CheckConstraint("char_length(btrim(description)) >= 10", name="description_long_enough"),
+        CheckConstraint("char_length(btrim(location)) >= 1", name="location_not_blank"),
+    )
+
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
+    )
+    request_number: Mapped[int] = mapped_column(Integer, Identity(always=True), unique=True)
+    reporter_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id", ondelete="RESTRICT"), index=True)
+    title: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(String(2000))
+    location: Mapped[str] = mapped_column(String(100))
+    priority: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+
+    reporter: Mapped[User] = relationship()

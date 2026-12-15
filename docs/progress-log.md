@@ -419,6 +419,26 @@ view, and the phone layout.
 - After a change the row is updated in place; the list is refreshed from the server on the next search or filter.
 - The Users page still shows "Temporary password pending" after the 24 hours have passed; showing "expired" would
   need the server to send the expiry.
+## Step 3.1a: Fault reports: the API (13 December)
+
+**Built:** the `maintenance_requests` table (migration 0006) with a sequential request number people can quote, the
+reporter, title, description, location, priority (low, medium, high) and status (open, in progress, fixed,
+completed, closed), and database rules that refuse a bad priority or status or a blank title, description or
+location; `POST /api/requests` for anyone signed in, which checks every field and names every problem at once, then
+saves the report as Open; an identical report from the same person within 2 minutes is refused (naming the first
+one), a person may send 20 reports an hour (the answer says how long to wait), and one person's submissions are
+handled one at a time so a double tap cannot slip past; `GET /api/requests/{id}`, where the reporter opens their own,
+the Facility Manager and Administrator open any, and someone else's answers exactly like a missing one; an audit
+entry for each report with who and how urgent, never what was written. A person who has reports cannot be deleted.
+
+**Files:** `alembic/versions/0006_maintenance_requests.py`, `app/request_rules.py`, `app/requests_api.py` (new);
+`app/models.py`, `app/schemas.py`, `app/audit.py`, `app/main.py` (changed); tests `test_request_rules.py` (10),
+`test_requests_api.py` (16), `test_database.py` (changed). No new packages.
+
+**Results:** 351 backend tests passed (325 before, 26 new); migration 0006 applied; `pip-audit` clean; `bandit` 0
+issues in 2,323 lines. Checked live from PowerShell: a report saved as Request 1, an identical one refused naming it,
+the report read back, an empty form answered with all four problems, and the database refusing an invalid priority
+on its own.
 
 ## Unresolved
 

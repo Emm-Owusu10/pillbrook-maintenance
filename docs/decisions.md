@@ -118,6 +118,13 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D102 | The access code is hidden until "Show code" is pressed (each look is recorded), disappears on "Hide code" or when the page is left, and the Administrator changes it after a question or by typing a code of their own. A Facility Manager can only look. | The code is shown deliberately and is never left on a screen. |
 | D103 | The temporary "Reset a password" page and header link were removed. Resetting a password is a button on each row of the Users page, with the same one-time display and no Copy button (D88). | Step 2.6b's page was a stand-in until the user list existed. |
 | D104 | After a change, the row on the Users page is updated in place and the list is refreshed from the server on the next search or filter, so a person just deactivated stays visible under an "Active" filter until the next search. | Keeps the page steady while the Administrator works through several changes. |
+| D105 | Priority has three levels with plain meanings: Low (can wait), Medium (needs fixing this week), High (affects fish, safety or production now). | Easy to choose on a phone, and each level says what it means. |
+| D106 | The location of a fault is free text of 1 to 100 characters. A list of farm areas maintained by the Administrator is a possible later improvement. | Simple now, and flexible until the farm's real areas are known. |
+| D107 | Every report gets a sequential request number ("Request 42") that is never reused. The long identifier stays hidden from people. | Easier to say, write and quote. |
+| D108 | A report has a title of 3 to 100 characters, a description of 10 to 2,000 and a location of 1 to 100. The server checks them and names every problem at once; the description keeps its line breaks and control characters are refused. The database repeats the checks as a second layer. | FR12; the rules hold even if one layer is bypassed. |
+| D109 | An identical report from the same person within 2 minutes is refused and names the first; a person may send 20 reports an hour and is told how long to wait. One person's submissions are handled one at a time (a database lock) so a double tap cannot slip two reports past the checks. | Slow farm connections cause double sends; the limit stops a runaway script. |
+| D110 | Someone else's report answers "There is no such request." with the same status and words as a report that does not exist. The Facility Manager and Administrator may open any report. | D49 applied: nobody can learn that a report exists. |
+| D111 | The audit log records who sent a report and its priority, never its text. A person who has sent reports cannot be deleted from the database. | Reports may name people or places; history must keep its author. |
 
 
 ## Render free tier (checked 27 to 28 October; re-check before deployment)
@@ -162,3 +169,4 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Chapter Three changes: the user list, role change, deactivation and reactivation, the access code screen, in-page confirmations, and the rule that there is always one active Administrator | Before the chapter is submitted |
 | Chapter Four screenshots: the user table (desktop and phone), a role-change question, the access code hidden and shown, the temporary password screen (test accounts only) | Before the chapter is submitted |
 | Optional: show "Temporary password expired" on the Users page (needs the server to send the expiry) | Later |
+| In-app notification to the Facility Manager and the Administrator when a report is sent (requested 13 December; requirement FR24, planned as Step 3.4; may be brought forward) | Decision pending |

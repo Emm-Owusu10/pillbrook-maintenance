@@ -30,6 +30,7 @@ ROLE_CHANGED = "role_changed"
 ACCOUNT_DEACTIVATED = "account_deactivated"
 ACCOUNT_REACTIVATED = "account_reactivated"
 ACCESS_CODE_VIEWED = "access_code_viewed"
+REQUEST_SUBMITTED = "request_submitted"
 
 
 def record(

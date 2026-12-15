@@ -117,3 +117,30 @@ class AccessCodeOut(BaseModel):
     state: str  # "set", "not_set" or "unreadable"
     access_code: str | None
     updated_at: datetime | None
+
+
+
+class RequestIn(BaseModel):
+    # Generous limits only stop absurdly large bodies. The real rules are applied in the request code.
+    title: str = Field(max_length=500)
+    description: str = Field(max_length=20000)
+    location: str = Field(max_length=500)
+    priority: str = Field(max_length=50)
+
+
+class ReporterOut(BaseModel):
+    user_id: uuid.UUID
+    name: str
+
+
+class RequestOut(BaseModel):
+    request_id: uuid.UUID
+    request_number: int
+    title: str
+    description: str
+    location: str
+    priority: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    reporter: ReporterOut
