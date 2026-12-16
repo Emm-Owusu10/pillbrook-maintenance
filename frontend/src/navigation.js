@@ -1,6 +1,7 @@
 // The links in the header that depend on who is signed in.
 // An item without a "permission" is for any signed-in person.
 export const NAV_ITEMS = [
+  { to: "/requests/new", label: "Report a fault", permission: "submit_request" },
   { to: "/account", label: "My account" },
   { to: "/change-password", label: "Change password" },
   { to: "/admin/users", label: "Users", permission: "manage_users" },

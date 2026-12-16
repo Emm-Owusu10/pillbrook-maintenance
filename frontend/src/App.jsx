@@ -12,6 +12,8 @@ import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Register from "./pages/Register.jsx";
+import ReportFault from "./pages/ReportFault.jsx";
+import RequestDetail from "./pages/RequestDetail.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Status from "./pages/Status.jsx";
 import Users from "./pages/Users.jsx";
@@ -106,6 +108,22 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/account" element={<Account />} />
             <Route path="/change-password" element={<ChangePassword />} />
+                        <Route
+              path="/requests/new"
+              element={
+                <RequirePermission permission="submit_request">
+                  <ReportFault />
+                </RequirePermission>
+              }
+            />
+            <Route
+              path="/requests/:requestId"
+              element={
+                <RequirePermission permission="view_own_requests">
+                  <RequestDetail />
+                </RequirePermission>
+              }
+            />
             <Route
               path="/farm/access-code"
               element={

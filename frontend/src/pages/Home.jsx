@@ -1,4 +1,4 @@
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useAuth } from "../auth.jsx";
 import { roleLabel } from "../roles.js";
@@ -20,7 +20,7 @@ export default function Home() {
 }
 
 function HomeContent() {
-  const { status, user } = useAuth();
+  const { status, user, can } = useAuth();
   const location = useLocation();
   const notice = location.state?.notice; // for example "Your password has been changed."
 
@@ -34,7 +34,14 @@ function HomeContent() {
         )}
         <h1>Welcome, {user.name}</h1>
         <p>You are signed in as {roleLabel(user.role)}.</p>
-        <p>Reporting and tracking faults arrive in the next steps.</p>
+        {can("submit_request") && (
+          <p>
+            <Link className="cta cta-primary" to="/requests/new">
+              Report a fault
+            </Link>
+          </p>
+        )}
+        <p>You can report a fault now. Following your reports and photos arrive in the next steps.</p>
       </section>
     );
   }

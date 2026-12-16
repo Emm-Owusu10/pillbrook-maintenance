@@ -439,6 +439,27 @@ entry for each report with who and how urgent, never what was written. A person 
 issues in 2,323 lines. Checked live from PowerShell: a report saved as Request 1, an identical one refused naming it,
 the report read back, an empty form answered with all four problems, and the database refusing an invalid priority
 on its own.
+## Step 3.1b: Report a fault and the request page (13 to 14 December)
+
+**Built:** a Report a fault page (title, "What is wrong?" with a live character count, "Where is it?", and priority as
+three large choices: Low "Can wait", Medium "Needs fixing this week", High "Affects fish, safety or production now",
+with nothing chosen until the person chooses); every problem shown next to its field with the cursor on the first;
+the form keeping everything typed on any error, including a lost connection; messages for a double send and for the
+hourly limit; a Request page that opens after sending ("Your report was sent.") and shows the number, status,
+priority, title, description with its line breaks, place, reporter and time, and says "There is no such request." for
+a report that is missing or belongs to someone else; a "Report a fault" button on the home page and a link in the menu.
+
+**Files:** `requestLabels.js`, `pages/ReportFault.jsx`, `pages/RequestDetail.jsx` (new); `App.jsx`, `navigation.js`,
+`pages/Home.jsx`, `styles.css` (changed); tests `requestLabels.test.js` (3), `pages/ReportFault.test.jsx` (14),
+`pages/RequestDetail.test.jsx` (10). No new packages; the backend did not change.
+
+**Results:** 195 frontend tests passed in 22 files (168 before, 27 new); build 52 modules, 307 kB (94 kB compressed);
+`npm audit` 0 vulnerabilities. Checked in the browser: sending a report, an empty form answered with all four
+problems, an identical second report refused naming the first, another person's report shown as not found, and the
+phone layout.
+
+**Notes:** at the Administrator's request, in-app notifications for new reports were brought forward to follow this
+step; photos follow them (D116).
 
 ## Unresolved
 

@@ -125,6 +125,11 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D109 | An identical report from the same person within 2 minutes is refused and names the first; a person may send 20 reports an hour and is told how long to wait. One person's submissions are handled one at a time (a database lock) so a double tap cannot slip two reports past the checks. | Slow farm connections cause double sends; the limit stops a runaway script. |
 | D110 | Someone else's report answers "There is no such request." with the same status and words as a report that does not exist. The Facility Manager and Administrator may open any report. | D49 applied: nobody can learn that a report exists. |
 | D111 | The audit log records who sent a report and its priority, never its text. A person who has sent reports cannot be deleted from the database. | Reports may name people or places; history must keep its author. |
+| D112 | Priority is chosen with three large choices that carry their plain meanings, and nothing is chosen until the person chooses. The form keeps everything typed on any error, including a lost connection, and the cursor goes to the first problem. | Faster and clearer on a phone; a lost connection must not cost someone the text of their report. |
+| D113 | After a report is sent, the person lands on its Request page with "Your report was sent." The form is replaced in the browser history, so Back does not return to it or send it again. | A clear confirmation, and no accidental second report. |
+| D114 | The Request page uses plain words for status and priority, keeps the description's line breaks, and shows "Request not found" for a report that is missing or belongs to someone else. | D110 shown on screen: the words never reveal that a report exists. |
+| D115 | A "Report a fault" button on the home page and a link in the menu are shown to everyone who may submit. | Reporting is the main job of the system, so it is one tap away. |
+| D116 | At the Administrator's request (14 December), in-app notifications for new reports (FR24, FR27) are brought forward to follow Step 3.1. Photos (3.2) follow them. Email notification waits for the email service (D56). | A report that nobody is told about is not useful; this makes the system work end to end sooner. |
 
 
 ## Render free tier (checked 27 to 28 October; re-check before deployment)
@@ -170,3 +175,4 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Chapter Four screenshots: the user table (desktop and phone), a role-change question, the access code hidden and shown, the temporary password screen (test accounts only) | Before the chapter is submitted |
 | Optional: show "Temporary password expired" on the Users page (needs the server to send the expiry) | Later |
 | In-app notification to the Facility Manager and the Administrator when a report is sent (requested 13 December; requirement FR24, planned as Step 3.4; may be brought forward) | Decision pending |
+| Email notification for new reports, when the real email service is turned on (D56, D61) | When email is enabled |

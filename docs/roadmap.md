@@ -6,6 +6,8 @@ the API, then the screens, each confirmed separately. Nothing is cut or reordere
 Real email sending is postponed to a later enhancement (decision D56). Email verification and reset by
 emailed link are built and tested, and stay off until email is turned on.
 
+Order of work: Step 3.4 (notifications) is done before Step 3.2 (photos), at the Administrator's request.
+
 | Step | Content | Requirements | Status |
 |---|---|---|---|
 | 1.1 | Project skeleton, configuration, safe errors | Foundation | Done |
@@ -22,7 +24,7 @@ emailed link are built and tested, and stay off until email is turned on.
 | 3.1 | Submit, validate, store requests | FR11, FR12, FR14 | Done |
 | 3.2 | Photos: validation, metadata removal, private storage | FR13, SR7 | Not started |
 | 3.3 | Own requests, edit window | FR15, FR16 | Not started |
-| 3.4 | In-app notifications for new requests | FR24, FR27 | Not started |
+| 3.4 | In-app notifications for new requests | FR24, FR27 | Next, before 3.2 (brought forward; plan awaiting approval) |
 | 3.5 | Dashboard with filters; search | FR17, FR18 | Not started |
 | 3.6 | In Progress and action records | FR19, FR20 | Not started |
 | 3.7 | Fixed, confirm or reopen, related notifications | FR21, FR22, FR25, FR26 | Not started |
