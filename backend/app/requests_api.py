@@ -1,4 +1,5 @@
-"""Fault reports: sending one and opening one (requirements FR11, FR12, FR14, SR5)."""
+"""Fault reports: sending one and opening one (requirements FR11, FR12, FR14, FR24, SR5)."""
+import logging
 import math
 import uuid
 from datetime import datetime, timezone
@@ -11,6 +12,7 @@ from . import audit
 from .access import Auth, require_permission
 from .database import get_db
 from .models import MaintenanceRequest
+from .notifications import notify_new_request
 from .permissions import Permission, has_permission
 from .request_rules import (
     DUPLICATE_WINDOW,
@@ -21,6 +23,7 @@ from .request_rules import (
 )
 from .schemas import ReporterOut, RequestIn, RequestOut
 
+logger = logging.getLogger("pillbrook.requests")
 router = APIRouter(prefix="/requests", tags=["requests"])
 
 NOT_FOUND_MESSAGE = "There is no such request."  # the same words whether it does not exist or is not yours
@@ -103,8 +106,16 @@ def submit_request(
     audit.record(
         db, audit.REQUEST_SUBMITTED, actor_id=user_id, target=f"Request {row.request_number}", detail=f"priority {row.priority}"
     )
-    db.commit()
-    return _out(row)
+    db.commit()  # the report is saved
+    response = _out(row)
+
+    # Only now are the Facility Managers and Administrators told. A problem here is logged and never loses the report.
+    try:
+        notify_new_request(db, row)
+    except Exception:
+        db.rollback()
+        logger.exception("The notifications for Request %s could not be created", response.request_number)
+    return response
 
 
 @router.get("/{request_id}", response_model=RequestOut)

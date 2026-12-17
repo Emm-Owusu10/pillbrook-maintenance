@@ -144,3 +144,30 @@ class RequestOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     reporter: ReporterOut
+
+
+
+class NotifiedRequestOut(BaseModel):
+    request_id: uuid.UUID
+    request_number: int
+    title: str
+    priority: str
+    status: str
+
+
+class NotificationOut(BaseModel):
+    notification_id: uuid.UUID
+    event_type: str
+    message: str
+    created_at: datetime
+    read: bool
+    request: NotifiedRequestOut
+
+
+class NotificationListOut(BaseModel):
+    notifications: list[NotificationOut]
+    unread_count: int
+
+
+class UnreadCountOut(BaseModel):
+    unread_count: int

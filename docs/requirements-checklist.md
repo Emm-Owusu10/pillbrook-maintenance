@@ -30,10 +30,10 @@ FR14: **API verified** | Saved with reporter, time and status Open; request numb
 | FR21 | Facility Manager marks Fixed | 3.7 | Not started |
 | FR22 | Reporter confirms or reopens | 3.7 | Not started |
 | FR23 | Close a Fixed request after N days without reply | 3.8 | Not started |
-| FR24 | Notify Administrators and Facility Managers of new requests | 3.4 | Not started |
+| FR24 | Notify Administrators and Facility Managers of new requests | 3.4 | Done| FR24: **API verified; screens in 3.4b** | 15 API tests: who is told, the sender and deactivated people excluded, the report never lost
 | FR25 | Notify reporter when marked Fixed | 3.7 | Not started |
 | FR26 | Notify managers when reporter confirms or reopens | 3.7 | Not started |
-| FR27 | Notification list, unread count, mark as read | 3.4 | Not started |
+| FR27 | Notification list, unread count, mark as read | 3.4 | Done |FR27: **API verified; screens in 3.4b** | List, unread count, mark one or all read, ownership; a live check from PowerShell
 | FR28 | Summary figures: per status, per location, average time to fix | 4.1 | Not started |
 | FR29 | Record security events; Administrator views them | 2.2 (record), 4.2 (view) | Recording started | Login success, failure, lock, logout and session expiry are recorded; no password is ever stored; viewing comes in Step 4.2 |
 

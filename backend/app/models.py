@@ -126,3 +126,28 @@ class MaintenanceRequest(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
 
     reporter: Mapped[User] = relationship()
+
+
+
+class Notification(Base):
+    """Something a person should know about: a new report now, and later a repair or a confirmation."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (
+        CheckConstraint("event_type IN ('new_request')", name="event_type_allowed"),
+        Index("ix_notifications_recipient_created", "recipient_id", "created_at"),
+        Index("ix_notifications_unread", "recipient_id", postgresql_where=text("read_at IS NULL")),
+    )
+
+    notification_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
+    )
+    recipient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id", ondelete="CASCADE"))
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("maintenance_requests.request_id", ondelete="CASCADE"))
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.user_id", ondelete="SET NULL"))
+    event_type: Mapped[str] = mapped_column(String(30))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+
+    request: Mapped[MaintenanceRequest] = relationship()
+    actor: Mapped[User | None] = relationship(foreign_keys=[actor_id])

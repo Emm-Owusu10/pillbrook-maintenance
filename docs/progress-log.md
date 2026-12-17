@@ -465,3 +465,23 @@ step; photos follow them (D116).
 
 - Repository scan for committed secrets (SR10): no source control in use yet.
 - `requirements.lock.txt` includes development tools. A production-only list comes in Phase 6.
+## Step 3.4a: Notifications: the API (16 December)
+
+**Built:** the `notifications` table (migration 0007) holding references, not text: the recipient, the report, who
+caused it, the kind of event and when it was read, so the words are built when shown and always match the report;
+on every new report, every active Facility Manager and Administrator is told, except the person who sent it
+(a deactivated manager is skipped); the report is saved first and the notifications are made afterwards, so a
+problem there is logged and never loses the report; `GET /api/notifications` (your own, the latest 50 newest first,
+each with a plain sentence such as "Ama Mensah reported a High priority fault: Aerator stopped in pond 3", the
+report's number, title, priority and status, and your unread count); `GET /api/notifications/unread-count` for the
+bell, backed by an index of its own for unread notifications; `POST /api/notifications/{id}/read` and
+`/api/notifications/read-all`; someone else's notification answers exactly like one that does not exist.
+
+**Files:** `alembic/versions/0007_notifications.py`, `app/notification_text.py`, `app/notifications.py`,
+`app/notifications_api.py` (new); `app/models.py`, `app/schemas.py`, `app/requests_api.py`, `app/main.py`
+(changed); tests `test_notification_text.py` (4), `test_notifications_api.py` (15), `test_database.py` (changed).
+No new packages.
+
+**Results:** 370 backend tests passed (351 before, 19 new); migration 0007 applied; `pip-audit` clean; `bandit` 0
+issues in 2,521 lines. Checked live from PowerShell: a report saved as Request 5, the Administrator told with the
+exact sentence, the sender's own count at 0.

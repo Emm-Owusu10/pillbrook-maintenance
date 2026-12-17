@@ -130,6 +130,11 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D114 | The Request page uses plain words for status and priority, keeps the description's line breaks, and shows "Request not found" for a report that is missing or belongs to someone else. | D110 shown on screen: the words never reveal that a report exists. |
 | D115 | A "Report a fault" button on the home page and a link in the menu are shown to everyone who may submit. | Reporting is the main job of the system, so it is one tap away. |
 | D116 | At the Administrator's request (14 December), in-app notifications for new reports (FR24, FR27) are brought forward to follow Step 3.1. Photos (3.2) follow them. Email notification waits for the email service (D56). | A report that nobody is told about is not useful; this makes the system work end to end sooner. |
+| D117 | A notification stores references (the recipient, the report, who caused it, the kind of event, and when it was read), not text. The words are built when it is shown, from the current report. | The sentence always matches the report, and later events (fixed, confirmed, reopened) need only a new wording. |
+| D118 | A new report tells every active Facility Manager and Administrator, except the person who sent it. A deactivated manager is skipped. | Those who act on reports are told; nobody is told about their own report. |
+| D119 | The report is saved first (with its audit entry); the notifications are made afterwards, and a failure there is logged, never raised. | A report must never be lost because of a notification problem. |
+| D120 | The list shows the latest 50 notifications; the unread count counts all of them. Older ones stay in the database; how long to keep them is the retention decision (SR15). | Keeps the page quick without losing anything. |
+| D121 | Someone else's notification answers "There is no such notification." with the same status and words as one that does not exist. `read_at` (empty until read) replaces the planned `is_read` flag and also records when. | D49 applied again; one column says both whether and when. |
 
 
 ## Render free tier (checked 27 to 28 October; re-check before deployment)

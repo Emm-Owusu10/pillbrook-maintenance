@@ -1,6 +1,6 @@
 # Database
 
-Current state: six tables (users, sessions, audit_log, farm_settings, auth_tokens, maintenance_requests). Migrations 0001 to 0006
+Current state: seven tables (users, sessions, audit_log, farm_settings, auth_tokens, maintenance_requests, notifications). Migrations 0001 to 0007
 
 ## Accounts and databases
 
@@ -25,6 +25,8 @@ Current state: six tables (users, sessions, audit_log, farm_settings, auth_token
 | `0004` | Creates `farm_settings` (the encrypted farm access code) and `auth_tokens` (one-time links: only a fingerprint, the purpose, expiry and use time; removed with their user). A check limits `purpose` to `verify_email` and `reset_password`. |
 | `0005` | Adds `must_change_password` (default false) and `temporary_password_expires_at` to `users`, with a check that an expiry exists only while a change is required. |
 | `0006` | Creates `maintenance_requests`: a UUID key, a sequential request number, the reporter (a person with reports cannot be deleted), title, description, location, priority, status, and created and changed times. Checks limit the priority to `low`, `medium`, `high` and the status to `open`, `in_progress`, `fixed`, `completed`, `closed`, and refuse a blank title, description or location. |
+| `0007` | Creates `notifications`: the recipient, the report, who caused it, the kind of event, when it was read and when it was made, with an index for the list and a second, smaller index for unread notifications only. A check limits the kind to `new_request` for now. |
+
 
 ## Tables
 
@@ -104,6 +106,18 @@ The application account can add and read rows but never change or delete them.
 | `created_at` | timestamp with time zone | |
 | `updated_at` | timestamp with time zone | |
 
+### `notifications` (0007)
+
+| Column | Type | Notes |
+|---|---|---|
+| `notification_id` | UUID | Primary key |
+| `recipient_id` | UUID | The person who is told. Removed with them |
+| `request_id` | UUID | The report. Removed with it |
+| `actor_id` | UUID | Who caused it (the reporter). Emptied if that person is removed |
+| `event_type` | text, up to 30 | A check allows only `new_request` for now; later steps add the others |
+| `read_at` | timestamp with time zone | Empty until the notification is read |
+| `created_at` | timestamp with time zone | |
+
 ## What the application account may do
 
 | Table | Read | Add | Change | Delete |
@@ -134,7 +148,7 @@ It can never create, alter, truncate or drop a table.
 | `maintenance_requests` | 3.1 | Reported faults and their status |
 | `attachments` | 3.2 | Photo references; at most two per request |
 | `request_edits` | 3.3 | Edits made in the 15-minute window |
-| `notifications` | 3.4 | In-app notifications |
+| `notifications` | 3.4 | In-app notifications | **Done** |
 | `maintenance_records` | 3.6 | Actions recorded by the Facility Manager |
 
 
@@ -144,3 +158,5 @@ It can never create, alter, truncate or drop a table.
 |---|---|---|
 | `sessions` | `user_id` | Find or end a person's sign-ins |
 | `audit_log` | `event_type, target, created_at` | Count recent events for the sign-in lock and the registration and reset limits |
+| `notifications` | `recipient_id, created_at` | A person's list, newest first |
+| `notifications` | `recipient_id` (unread only) | The bell's count, asked every minute |

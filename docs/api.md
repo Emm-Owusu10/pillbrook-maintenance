@@ -24,6 +24,11 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | PUT | `/api/farm/access-code` | `change_access_code` | Body `{"code"}` (optional; empty means generate) plus `X-CSRF-Token` |
 | POST | `/api/requests` | `submit_request` | Body `{"title", "description", "location", "priority"}` plus `X-CSRF-Token`. Returns 201 with the report |
 | GET | `/api/requests/{request_id}` | `view_own_requests` | Your own report, or any report for the Facility Manager and Administrator; otherwise 404 |
+| GET | `/api/notifications` | `view_own_notifications` | Your own, the latest 50, newest first, each with a sentence and its report; also `unread_count` |
+| GET | `/api/notifications/unread-count` | `view_own_notifications` | `{"unread_count"}` for the header bell |
+| POST | `/api/notifications/{id}/read` | `view_own_notifications` | Plus `X-CSRF-Token`. Returns 204; marking it again changes nothing |
+| POST | `/api/notifications/read-all` | `view_own_notifications` | Plus `X-CSRF-Token`. Returns 204 |
+
 
 ## Answers to know
 
