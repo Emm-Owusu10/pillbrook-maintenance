@@ -135,6 +135,9 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D119 | The report is saved first (with its audit entry); the notifications are made afterwards, and a failure there is logged, never raised. | A report must never be lost because of a notification problem. |
 | D120 | The list shows the latest 50 notifications; the unread count counts all of them. Older ones stay in the database; how long to keep them is the retention decision (SR15). | Keeps the page quick without losing anything. |
 | D121 | Someone else's notification answers "There is no such notification." with the same status and words as one that does not exist. `read_at` (empty until read) replaces the planned `is_read` flag and also records when. | D49 applied again; one column says both whether and when. |
+| D122 | Smart App Control on the development computer blocked the native file in Vite's build engine (rolldown) on 17 to 18 December. Decision: [turned off after updating Windows and checking the setting is reversible / frontend tools run in WSL2]. Windows Defender and SmartScreen stay on. The deployed site is not affected, because it is built on Linux. | The block cannot be allowed for one file, so the choice is between a weaker setting on one development machine and a second environment. Recorded so the thesis can state it honestly. |
+| D123 | The bell's number refreshes when it appears, once a minute while the page is open and visible, when the person goes to another page, when the tab becomes visible again, and at once when something is read. If the server cannot be reached it keeps the last number. | Light enough for 50 people at once, nobody has to refresh, and a lost connection never shows an error in the header. |
+| D124 | Pressing a notification opens the report and marks the notification read in the background. A failure to mark it read never stops the report opening. | Reading a report matters more than the bookkeeping. |
 
 
 ## Render free tier (checked 27 to 28 October; re-check before deployment)
@@ -181,3 +184,4 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Optional: show "Temporary password expired" on the Users page (needs the server to send the expiry) | Later |
 | In-app notification to the Facility Manager and the Administrator when a report is sent (requested 13 December; requirement FR24, planned as Step 3.4; may be brought forward) | Decision pending |
 | Email notification for new reports, when the real email service is turned on (D56, D61) | When email is enabled |
+| Chapter Three and Four: notifications are in-app only for now (email waits for the email service, D56); screenshots of the bell with a number, the notifications page with New markers and the empty state | Before the chapters are submitted |

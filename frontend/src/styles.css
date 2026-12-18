@@ -715,3 +715,93 @@ button.danger:hover {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* ---- Notifications (Step 3.4b) ---- */
+
+.bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #ffffff;
+  border-radius: 999px;
+}
+
+.bell:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.bell svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bell-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  color: var(--navy);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.notification-list {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification {
+  margin-bottom: 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.notification.unread {
+  background: #fffaf7;
+  border-left: 6px solid var(--accent);
+}
+
+.notification a {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.notification a:hover {
+  background: var(--soft);
+}
+
+.notification-message {
+  display: block;
+}
+
+.notification.unread .notification-message {
+  font-weight: 700;
+}
+
+.notification-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.badge.new {
+  color: var(--navy);
+  background: var(--accent);
+}

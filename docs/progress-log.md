@@ -485,3 +485,30 @@ No new packages.
 **Results:** 370 backend tests passed (351 before, 19 new); migration 0007 applied; `pip-audit` clean; `bandit` 0
 issues in 2,521 lines. Checked live from PowerShell: a report saved as Request 5, the Administrator told with the
 exact sentence, the sender's own count at 0.
+## Step 3.4b: Notification bell and notifications page (16 to 18 December)
+
+**Built:** a bell in the header for everyone signed in (not on the forced password-change screen) that shows how many
+notifications are unread, in an orange badge ("99+" above 99) and in the accessible name of the link; the number
+refreshes when the bell appears, once a minute while the page is open and visible, when the person goes to another
+page, when the tab becomes visible again, and at once when something is read, and it keeps the last number if the
+server cannot be reached; a Notifications page, newest first, with the plain sentence, a New marker and bold text on
+unread ones, the priority in words, the request number and the time, "Mark all as read", an empty state, and a note
+when only the latest 50 are shown; pressing a notification opens the report and marks it read in the background, and
+a failure to mark it never stops the report opening.
+
+**Files:** `useUnreadCount.js`, `NotificationBell.jsx`, `pages/Notifications.jsx` (new); `App.jsx`, `styles.css`
+(changed); tests `NotificationBell.test.jsx` (12), `pages/Notifications.test.jsx` (13). No new packages and no
+backend change.
+
+**Results:** 220 frontend tests passed in 24 files (195 before, 25 new); build 55 modules, 307 kB (94 kB
+compressed); `npm audit` 0 vulnerabilities.
+
+**Problems and fixes:**
+- The first test run failed in 14 files because `pages/Notifications.jsx` was not saved at that path; once it was
+  in place, 219 of 220 passed.
+- One of my tests looked for a single "Sign in" link, but the signed-out landing page has two; the test now waits for
+  the page heading instead.
+- `npm audit` reported a critical advisory (GHSA-p4f5-76q4-ffq7) in the Vite development server, versions 8.3.0 to
+  8.3.6. `npm audit fix` upgraded Vite from 8.3.5 to 8.4.4 and the audit is clean.
+- Windows Smart App Control blocked the native file in Vite's build engine (rolldown), so the test tool could not
+  start. See D122.

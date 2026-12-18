@@ -4,6 +4,7 @@ import { Link, Route, Routes, useNavigate } from "react-router";
 import { useAuth } from "./auth.jsx";
 import BrandMark from "./BrandMark.jsx";
 import { NAV_ITEMS, visibleNavItems } from "./navigation.js";
+import NotificationBell from "./NotificationBell.jsx";
 import AccessCode from "./pages/AccessCode.jsx";
 import Account from "./pages/Account.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
@@ -11,6 +12,7 @@ import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Notifications from "./pages/Notifications.jsx";
 import Register from "./pages/Register.jsx";
 import ReportFault from "./pages/ReportFault.jsx";
 import RequestDetail from "./pages/RequestDetail.jsx";
@@ -69,6 +71,7 @@ function Header({ restricted = false }) {
           </button>
         </div>
       )}
+      {!restricted && auth.can("view_own_notifications") && <NotificationBell />}
       {signOutError && (
         <p className="error" role="alert">
           {signOutError}
@@ -108,6 +111,14 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/account" element={<Account />} />
             <Route path="/change-password" element={<ChangePassword />} />
+                        <Route
+              path="/notifications"
+              element={
+                <RequirePermission permission="view_own_notifications">
+                  <Notifications />
+                </RequirePermission>
+              }
+            />
                         <Route
               path="/requests/new"
               element={
