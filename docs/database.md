@@ -1,6 +1,6 @@
 # Database
 
-Current state: seven tables (users, sessions, audit_log, farm_settings, auth_tokens, maintenance_requests, notifications). Migrations 0001 to 0007
+Current state: eight tables (users, sessions, audit_log, farm_settings, auth_tokens, maintenance_requests, notifications, photos). Migrations 0001 to 0008
 
 ## Accounts and databases
 
@@ -26,6 +26,7 @@ Current state: seven tables (users, sessions, audit_log, farm_settings, auth_tok
 | `0005` | Adds `must_change_password` (default false) and `temporary_password_expires_at` to `users`, with a check that an expiry exists only while a change is required. |
 | `0006` | Creates `maintenance_requests`: a UUID key, a sequential request number, the reporter (a person with reports cannot be deleted), title, description, location, priority, status, and created and changed times. Checks limit the priority to `low`, `medium`, `high` and the status to `open`, `in_progress`, `fixed`, `completed`, `closed`, and refuse a blank title, description or location. |
 | `0007` | Creates `notifications`: the recipient, the report, who caused it, the kind of event, when it was read and when it was made, with an index for the list and a second, smaller index for unread notifications only. A check limits the kind to `new_request` for now. |
+| `0008` | Creates `photos`: the report, who uploaded it, its place (1 or 2), its size and when. Checks allow only places 1 and 2 and positive sizes, and a unique rule allows one photo per place on a report. The picture files themselves are not in the database. |
 
 
 ## Tables
@@ -118,6 +119,20 @@ The application account can add and read rows but never change or delete them.
 | `read_at` | timestamp with time zone | Empty until the notification is read |
 | `created_at` | timestamp with time zone | |
 
+### `photos` (0008)
+
+| Column | Type | Notes |
+|---|---|---|
+| `photo_id` | UUID | Primary key. The stored file names come from it |
+| `request_id` | UUID | The report. Removed with it |
+| `uploaded_by` | UUID | The person who added it. Cannot be removed while they have photos |
+| `slot` | small number | 1 or 2. Unique with `request_id`, so a report has at most two photos |
+| `width`, `height` | whole numbers | Of the stored photo, in pixels |
+| `size_bytes` | whole number | Of the stored photo |
+| `created_at` | timestamp with time zone | |
+
+
+
 ## What the application account may do
 
 | Table | Read | Add | Change | Delete |
@@ -126,6 +141,8 @@ The application account can add and read rows but never change or delete them.
 | `audit_log` | Yes | Yes | **No** | **No** |
 
 It can never create, alter, truncate or drop a table.
+
+
 
 ## Rules
 

@@ -8,10 +8,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import sessionmaker
 
-from . import account, admin_users, auth, farm_api, notifications_api, registration, requests_api
+from . import account, admin_users, auth, farm_api, notifications_api, photos_api, registration, requests_api
 from .config import DEFAULT_ENV_FILE, Settings, load_settings
 from .database import make_engine
 from .mailer import make_mailer
+from .photo_store import make_photo_store
+from .upload_limit import UploadLimiter
+
 
 logger = logging.getLogger("pillbrook")
 
@@ -40,6 +43,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.mailer = make_mailer(settings)
     logger.info("Email mode: %s", settings.mail_mode)
     app.state.engine = engine
+    app.state.photo_store = make_photo_store(settings)  # None while photos are switched off
+    app.state.photo_limiter = UploadLimiter()
     app.state.session_factory = (
         sessionmaker(bind=engine, expire_on_commit=False) if engine is not None else None
     )
@@ -79,6 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(farm_api.router)
     api.include_router(requests_api.router)
     api.include_router(notifications_api.router)
+    api.include_router(photos_api.router)
 
     @api.get("/health", tags=["meta"])
     def health() -> dict[str, str]:

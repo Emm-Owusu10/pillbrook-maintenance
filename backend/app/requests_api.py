@@ -21,7 +21,7 @@ from .request_rules import (
     check_request,
     rate_limit_wait,
 )
-from .schemas import ReporterOut, RequestIn, RequestOut
+from .schemas import PhotoOut, ReporterOut, RequestIn, RequestOut
 
 logger = logging.getLogger("pillbrook.requests")
 router = APIRouter(prefix="/requests", tags=["requests"])
@@ -41,6 +41,7 @@ def _out(row: MaintenanceRequest) -> RequestOut:
         created_at=row.created_at,
         updated_at=row.updated_at,
         reporter=ReporterOut(user_id=row.reporter.user_id, name=row.reporter.name),
+        photos=[PhotoOut.from_row(photo) for photo in row.photos],
     )
 
 

@@ -28,6 +28,10 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | GET | `/api/notifications/unread-count` | `view_own_notifications` | `{"unread_count"}` for the header bell |
 | POST | `/api/notifications/{id}/read` | `view_own_notifications` | Plus `X-CSRF-Token`. Returns 204; marking it again changes nothing |
 | POST | `/api/notifications/read-all` | `view_own_notifications` | Plus `X-CSRF-Token`. Returns 204 |
+| POST | `/api/requests/{request_id}/photos` | `submit_request` | The picture is the body, with `X-CSRF-Token`. Only the reporter, within 15 minutes; 201 with the photo |
+| GET | `/api/requests/{request_id}/photos/{photo_id}` | `view_own_requests` | The photo (JPEG). Reporter, Facility Managers and Administrators; otherwise 404 |
+| GET | `/api/requests/{request_id}/photos/{photo_id}/thumbnail` | `view_own_requests` | The 320-pixel thumbnail, same rules |
+| DELETE | `/api/requests/{request_id}/photos/{photo_id}` | `submit_request` | Plus `X-CSRF-Token`. Only the reporter, within 15 minutes; 204 |
 
 
 ## Answers to know
@@ -60,6 +64,10 @@ A report refused for its content answers `422` with a list of `{field, message}`
 means an identical report was sent in the last two minutes (the message names it). `429` means 20 reports were sent
 in the last hour; `Retry-After` says how many seconds to wait. A report that does not exist and one that belongs to
 someone else both answer `404`, "There is no such request."
+A photo refused for its content answers `422` with the field `photo`. `413` means over 10 MB, `409` means the report
+already has two photos, `403` means the 15 minutes have passed, `429` means 30 photos in the last hour (see
+`Retry-After`), and `503` means photos are switched off or the file could not be saved. A report's `photos` list
+holds the number, size and place of each photo, never a file name.
 
 
 ## Sessions

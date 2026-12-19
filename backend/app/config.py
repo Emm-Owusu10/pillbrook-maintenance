@@ -23,6 +23,7 @@ DEFAULT_OUTBOX_DIR = Path(__file__).resolve().parent.parent / "outbox"
 MIN_SECRET_LENGTH = 32
 VALID_ENVIRONMENTS = ("development", "production")
 VALID_MAIL_MODES = ("off", "outbox")
+VALID_PHOTO_STORES = ("off", "disk")
 DATABASE_SCHEME = "postgresql+psycopg"
 _ACCOUNT_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,62}")
 
@@ -40,6 +41,9 @@ class Settings:
     mail_mode: str = "off"  # "off": nothing is sent; "outbox": development only, emails saved as files
     require_email_verification: bool = False
     public_base_url: str = "http://127.0.0.1:5173"  # the address people use; links in emails start with it
+    photo_store: str = "off"  # "off": photos are not available; "disk": development only, a private folder
+    photo_dir: str = "uploads"  # relative to the backend folder
+   
 
     @property
     def is_development(self) -> bool:
@@ -113,6 +117,8 @@ def _check_database_url(name: str, url: str) -> str:
     return account
 
 
+
+
 def load_settings(
     environ: Mapping[str, str] | None = None, env_file: Path | None = None
 ) -> Settings:
@@ -170,6 +176,13 @@ def load_settings(
     if environment == "production" and require_verification and not public_base_url.startswith("https://"):
         raise ConfigError("PUBLIC_BASE_URL must use https:// in production")
 
+    photo_store = env.get("PHOTO_STORE", "off").strip().lower()
+    if photo_store not in VALID_PHOTO_STORES:
+        raise ConfigError("PHOTO_STORE must be 'off' or 'disk'")
+    if photo_store == "disk" and environment == "production":
+        raise ConfigError("PHOTO_STORE=disk is for development only")
+    photo_dir = env.get("PHOTO_DIR", "uploads").strip() or "uploads"
+
     return Settings(
         environment=environment,
         secret_key=secret_key,
@@ -178,6 +191,8 @@ def load_settings(
         mail_mode=mail_mode,
         require_email_verification=require_verification,
         public_base_url=public_base_url,
+        photo_store=photo_store,
+        photo_dir=photo_dir,
     )
 
 

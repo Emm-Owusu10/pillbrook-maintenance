@@ -7,3 +7,6 @@ psycopg[binary]>=3.2
 argon2-cffi>=25.1
 email-validator>=2.2
 cryptography>=42
+
+# Photos: check and redraw uploaded pictures 
+Pillow>=13.0.0,<14.0.0

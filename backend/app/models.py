@@ -2,7 +2,21 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Identity, Index, Integer, String, Text, Uuid, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -126,6 +140,7 @@ class MaintenanceRequest(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
 
     reporter: Mapped[User] = relationship()
+    photos: Mapped[list["Photo"]] = relationship(back_populates="request", order_by="Photo.slot")
 
 
 
@@ -151,3 +166,28 @@ class Notification(Base):
 
     request: Mapped[MaintenanceRequest] = relationship()
     actor: Mapped[User | None] = relationship(foreign_keys=[actor_id])
+
+
+class Photo(Base):
+    """A photo on a report: at most two, one in each of two places."""
+
+    __tablename__ = "photos"
+    __table_args__ = (
+        CheckConstraint("slot IN (1, 2)", name="slot_allowed"),
+        CheckConstraint("width > 0 AND height > 0", name="size_positive"),
+        CheckConstraint("size_bytes > 0", name="bytes_positive"),
+        UniqueConstraint("request_id", "slot", name="uq_photos_request_id_slot"),
+    )
+
+    photo_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
+    )
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("maintenance_requests.request_id", ondelete="CASCADE"))
+    uploaded_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id", ondelete="RESTRICT"))
+    slot: Mapped[int] = mapped_column(SmallInteger)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+
+    request: Mapped[MaintenanceRequest] = relationship(back_populates="photos")

@@ -21,3 +21,4 @@ dist/
 
 # Development emails saved as files (they can hold one-time links)
 backend/outbox/
+backend/uploads/

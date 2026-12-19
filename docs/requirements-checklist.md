@@ -19,7 +19,7 @@ Status as of the end of Step 1.3 (30 October 2026). Source: Chapter Three, revis
 | FR10 | Farm access code viewed and changed | 2.7 | **Verified** | 9 API tests, 15 screen tests, and browser checks: who may view and change, each look recorded without the code, generate or type |
 FR11: **API verified; screens in 3.1b; photos in 3.2** | 16 API tests; a live report saved as Request 1
 FR12: **API verified** | 26 tests: every field named, all problems at once, database rules as a second layer
-| FR13 | Photo rules: type, size, metadata removal, private storage | 3.2 | Not started |
+| FR13 | Photo rules: type, size, metadata removal, private storage | 3.2 | Done | FR13: **API verified; screens in 3.2b** | 53 backend tests: safe processing, two-photo limit in the database, reporter-only changes, 15-minute window, access rules
 FR14: **API verified** | Saved with reporter, time and status Open; request number; audit entry
 | FR15 | Reporter edits within 15 minutes, before action | 3.3 | Not started |
 | FR16 | Reporter views own requests, status, photos | 3.3 | Not started |

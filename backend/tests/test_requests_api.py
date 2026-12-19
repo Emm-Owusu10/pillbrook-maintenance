@@ -213,7 +213,8 @@ def test_the_reply_holds_no_email_address_or_password_data(people):
     body = _submit(clients[STAFF]).json()
     assert set(body) == {
         "request_id", "request_number", "title", "description", "location", "priority", "status",
-        "created_at", "updated_at", "reporter",
+        "created_at", "updated_at", "reporter", "photos",
     }
     assert set(body["reporter"]) == {"user_id", "name"}
+    assert body["photos"] == []
     assert "@" not in str(body) and "hash" not in str(body)

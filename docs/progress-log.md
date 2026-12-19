@@ -461,6 +461,39 @@ phone layout.
 **Notes:** at the Administrator's request, in-app notifications for new reports were brought forward to follow this
 step; photos follow them (D116).
 
+## Step 3.2a: Photos on a report: the API (19 December)
+
+**Built:** the `photos` table (migration 0008) where the database itself allows only two photos per report (two
+places, one photo in each); `POST /api/requests/{id}/photos`, one photo per call sent as the request body (no form
+and no extra upload library), only by the person who sent the report, in the 15 minutes after sending, at most 30
+photos an hour per person; every upload is judged by what the file really is (only JPEG, PNG and WebP decoders are
+ever used), refused if over 10 MB, over 50 megapixels, animated or damaged, turned the way the camera was held,
+redrawn as a new JPEG of at most 2,560 pixels with a 320-pixel thumbnail, so all hidden data (GPS location,
+comments, text and XMP) is gone; files are stored under random names and served only through the API to the
+reporter, the Facility Managers and the Administrator, with `nosniff` and private caching, while everyone else gets
+"There is no such photo."; removing a photo in the same 15 minutes; the report now lists its photos; audit entries
+for adding and removing a photo, never the picture; photos are off unless `PHOTO_STORE=disk` is set, and production
+refuses the disk store. Pillow 13 was added to the dependencies.
+
+**Files:** `alembic/versions/0008_photos.py`, `app/photo_processing.py`, `app/photo_store.py`, `app/upload_limit.py`,
+`app/photos_api.py` (new); `app/models.py`, `app/schemas.py`, `app/request_rules.py`, `app/requests_api.py`,
+`app/config.py`, `app/audit.py`, `app/main.py`, `requirements.in` (changed); tests `test_photo_processing.py` (17),
+`test_photo_store.py` (8), `test_edit_window.py` (3), `test_photo_config.py` (5), `test_photos_api.py` (20).
+
+**Results:** 423 backend tests passed (370 before, 53 new); migration 0008 applied; `pip-audit` clean with Pillow
+13.0.0; `bandit` 0 issues in 2,985 lines.
+
+**Problems and fixes:**
+- My first version of the image processing removed the camera's EXIF data and GPS but Pillow copied a hidden JPEG
+  comment into the new file. Testing against Pillow 13.0.0 caught it; the comment is now cleared and tests cover
+  comments, PNG text and WebP XMP.
+- Two lines were pasted into the wrong place in `config.py` (the class instead of the function call), so the
+  settings always used the defaults. The four configuration tests caught it. Another test line was missing a comma.
+- Pillow's history of serious security flaws shaped the design: three decoders only, size read before decoding, at
+  most two pictures decoded at once, and every photo redrawn.
+  
+
+
 ## Unresolved
 
 - Repository scan for committed secrets (SR10): no source control in use yet.

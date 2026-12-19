@@ -11,6 +11,9 @@ RATE_LIMIT = 20                       # reports one person may send...
 RATE_WINDOW = timedelta(hours=1)      # ...in this time
 DUPLICATE_WINDOW = timedelta(minutes=2)  # an identical report inside this time is refused
 
+EDIT_WINDOW = timedelta(minutes=15)   # the reporter may change a report, and its photos, for this long
+MAX_PHOTOS = 2                        # photos on one report
+
 
 def _tidy(value: str) -> str:
     return unicodedata.normalize("NFC", value).strip()
@@ -61,9 +64,16 @@ def check_request(title: str, description: str, location: str, priority: str):
     return {"title": title, "description": description, "location": location, "priority": priority}, problems
 
 
-def rate_limit_wait(recent_times: list[datetime], now: datetime) -> timedelta | None:
-    """None if another report is allowed; otherwise how long until one in the window ages out."""
-    in_window = sorted(t for t in recent_times if t > now - RATE_WINDOW)
-    if len(in_window) < RATE_LIMIT:
+def rate_limit_wait(
+    recent_times: list[datetime], now: datetime, limit: int = RATE_LIMIT, window: timedelta = RATE_WINDOW
+) -> timedelta | None:
+    """None if another one is allowed; otherwise how long until one in the window ages out."""
+    in_window = sorted(t for t in recent_times if t > now - window)
+    if len(in_window) < limit:
         return None
-    return in_window[len(in_window) - RATE_LIMIT] + RATE_WINDOW - now
+    return in_window[len(in_window) - limit] + window - now
+
+
+def edit_window_open(created_at: datetime, now: datetime) -> bool:
+    """True while the reporter may still change the report and its photos."""
+    return now - created_at <= EDIT_WINDOW

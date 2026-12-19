@@ -31,6 +31,8 @@ ACCOUNT_DEACTIVATED = "account_deactivated"
 ACCOUNT_REACTIVATED = "account_reactivated"
 ACCESS_CODE_VIEWED = "access_code_viewed"
 REQUEST_SUBMITTED = "request_submitted"
+PHOTO_ADDED = "photo_added"
+PHOTO_REMOVED = "photo_removed"
 
 
 def record(

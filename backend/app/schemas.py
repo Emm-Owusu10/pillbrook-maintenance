@@ -132,6 +132,24 @@ class ReporterOut(BaseModel):
     user_id: uuid.UUID
     name: str
 
+class PhotoOut(BaseModel):
+    photo_id: uuid.UUID
+    slot: int
+    width: int
+    height: int
+    size_bytes: int
+    created_at: datetime
+
+    @classmethod
+    def from_row(cls, row):
+        return cls(
+            photo_id=row.photo_id,
+            slot=row.slot,
+            width=row.width,
+            height=row.height,
+            size_bytes=row.size_bytes,
+            created_at=row.created_at,
+        )
 
 class RequestOut(BaseModel):
     request_id: uuid.UUID
@@ -144,6 +162,7 @@ class RequestOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     reporter: ReporterOut
+    photos: list[PhotoOut] = []
 
 
 
