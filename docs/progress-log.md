@@ -491,7 +491,30 @@ refuses the disk store. Pillow 13 was added to the dependencies.
   settings always used the defaults. The four configuration tests caught it. Another test line was missing a comma.
 - Pillow's history of serious security flaws shaped the design: three decoders only, size read before decoding, at
   most two pictures decoded at once, and every photo redrawn.
-  
+
+## Step 3.2b: Photos on the report form and the request page (20 December)
+
+**Built:** a "Photos (optional)" section on the Report a fault page: up to two photos with a preview and a Remove
+button each, the limits stated, and plain messages for a file that is too large, not a picture, or a third photo;
+the report is saved first and the photos follow one at a time ("Adding photo 1 of 2..."), so a photo that fails never
+loses the report: the person lands on the Request page with a warning naming the photo and the reason, and can add
+it again; if the report itself is refused the chosen photos stay. The Request page shows each photo as a thumbnail
+that opens full size in a new tab; the person who sent the report can add or remove photos for 15 minutes (the page
+says until what time; removing asks first), while Facility Managers and the Administrator see the photos with no
+controls. The helper that talks to the server (`api.js`) can now send a chosen file as it is. The "Report another
+fault" link was removed from the Request page at the Administrator's request.
+
+**Files:** `photoRules.js`, `PhotoPicker.jsx` (new); `api.js`, `pages/ReportFault.jsx`, `pages/RequestDetail.jsx`,
+`styles.css` (changed); tests `photoRules.test.js` (5), `apiUpload.test.js` (4), `pages/ReportFaultPhotos.test.jsx`
+(12), `pages/RequestDetailPhotos.test.jsx` (14). No new packages; the backend did not change.
+
+**Results:** 255 frontend tests passed in 28 files (220 before, 35 new); build 57 modules, 312 kB (95 kB
+compressed); `npm audit` 0 vulnerabilities (the first three attempts failed with network errors and had to be
+repeated). Checked in the browser: choosing, previewing and removing photos, a refused file and a refused third
+photo, sending a report with two photos, the thumbnails opening full size, adding and removing a photo on the
+Request page, the Administrator's view without controls, and the phone layout.
+
+
 
 
 ## Unresolved

@@ -44,9 +44,16 @@ export async function apiFetch(path, { method = "GET", body, signal } = {}) {
 
   const headers = { Accept: "application/json" };
   const options = { method, headers, credentials: "same-origin", signal };
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
+    if (body !== undefined) {
+    if (typeof Blob !== "undefined" && body instanceof Blob) {
+      // A chosen file (a photo) is sent as it is, with its own type, not wrapped in JSON.
+      headers["Content-Type"] = body.type || "application/octet-stream";
+      options.body = body;
+    } else {
+      headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+  
   }
   // Every request that changes data carries the secret handshake word from sign-in.
   if (csrfToken && !SAFE_METHODS.has(method.toUpperCase())) {

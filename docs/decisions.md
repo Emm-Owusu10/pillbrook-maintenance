@@ -144,6 +144,10 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D128 | At most two photos per report, enforced by the database (two places, one photo in each). The reporter may add or remove photos in the 15 minutes after sending (the approved edit window); managers and the Administrator can view them. A person may add 30 photos an hour (counted in memory, so it restarts with the server). | Even two uploads at once cannot make a third; the limit stops runaway scripts. |
 | D129 | Photo files sit behind a small interface. Development keeps them in a private folder (`PHOTO_STORE=disk`); photos are off by default, and production refuses the folder store. The object storage service is chosen in Step 6. | Render's free tier has no permanent disk, so the real store must be external. |
 | D130 | Pillow is a direct dependency, pinned to version 13 or newer (`>=13.0.0,<14`), and `pip-audit` watches it. | Version 13.0.0 fixed a long list of security problems, including critical ones. |
+| D131 | Photos are chosen on the report form, then sent one at a time after the report is saved. A photo that fails never loses the report: the Request page shows which photo failed and why, and it can be added again within 15 minutes. | Farm connections are slow and drop out. |
+| D132 | The screens check a chosen photo's type, size and number before sending, only to save a slow upload that is certain to fail. The server checks everything again by looking at the file. | The screen check is a courtesy; the server is the authority. |
+| D133 | The Request page shows photos as thumbnails that open full size in a new tab. Only the person who sent the report can add or remove photos, only for 15 minutes (the page says until what time), and removing asks first. Facility Managers and the Administrator can view but not change. | The same rules as the server, shown plainly. |
+| D134 | The Request page has no "Report another fault" link. "Report a fault" stays in the menu and on the home page. | Requested by the Administrator on 20 December; the link was redundant. |
 
 
 
@@ -195,3 +199,4 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Object storage provider for photos in production (Render's free tier keeps no files); re-check cost and limits at deployment | Step 6 |
 | Photo retention (how long photos are kept after a report is closed) | Decision SR15 |
 | Chapter Three: photo handling (accepted types, redrawing, removal of hidden data, the two-photo and 15-minute rules); the upload limit is per server process and resets on restart | Before the chapter is submitted |
+| Chapter Four screenshots for photos: the form with two previews, the Request page with photos and the 15-minute note, a refused file, the Facility Manager's view without controls | Before the chapter is submitted |

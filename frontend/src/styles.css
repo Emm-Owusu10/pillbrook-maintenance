@@ -805,3 +805,61 @@ button.danger:hover {
   color: var(--navy);
   background: var(--accent);
 }
+
+
+/* ---- Photos (Step 3.2b) ---- */
+
+.photo-group {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.photo-group legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.photo-previews,
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-grid {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.photo-previews li,
+.photo-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.photo-previews img,
+.photo-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.photo-grid a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.photos {
+  margin: 1.5rem 0;
+}

@@ -47,7 +47,7 @@ describe("Request page", () => {
     expect(screen.getByText(REQUEST.description)).toBeTruthy();
     expect(screen.getByText("Pond 3, north side")).toBeTruthy();
     expect(screen.getByText("Ama Mensah")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Report another fault" }).getAttribute("href")).toBe("/requests/new");
+    expect(screen.queryByRole("link", { name: "Report another fault" })).toBeNull();
   });
 
   it("keeps the line breaks of the description", async () => {

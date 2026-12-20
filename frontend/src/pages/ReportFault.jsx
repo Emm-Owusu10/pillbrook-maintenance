@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { ApiError, apiFetch } from "../api.js";
+import PhotoPicker from "../PhotoPicker.jsx";
 import { LIMITS, PRIORITIES } from "../requestLabels.js";
 
 const FIELD_ORDER = ["title", "description", "location", "priority"];
@@ -19,6 +20,8 @@ export default function ReportFault() {
   const [problems, setProblems] = useState({});
   const [general, setGeneral] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [photos, setPhotos] = useState([]);
+  const [progress, setProgress] = useState(null); // { current, total } while photos are being added
 
   const change = (field) => (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
 
@@ -31,9 +34,27 @@ export default function ReportFault() {
     try {
       // The text is sent as typed; the server tidies it and checks it.
       const created = await apiFetch("/api/requests", { method: "POST", body: values });
-      navigate(`/requests/${created.request_id}`, { replace: true, state: { notice: "Your report was sent." } });
+      // The report is saved. The photos follow one at a time, so a photo that fails never loses the report.
+      const photoProblems = [];
+      for (let index = 0; index < photos.length; index += 1) {
+        setProgress({ current: index + 1, total: photos.length });
+        try {
+          await apiFetch(`/api/requests/${created.request_id}/photos`, { method: "POST", body: photos[index] });
+        } catch (caught) {
+          const reason =
+            caught instanceof ApiError
+              ? (caught.problems[0]?.message ?? "Something went wrong.")
+              : "The connection was lost.";
+          photoProblems.push(`Photo ${index + 1} could not be added: ${reason}`);
+        }
+      }
+      navigate(`/requests/${created.request_id}`, {
+        replace: true,
+        state: { notice: "Your report was sent.", problems: photoProblems },
+      });
     } catch (caught) {
       setSubmitting(false);
+      setProgress(null);
       if (caught instanceof ApiError && caught.status === 422) {
         const byField = {};
         for (const problem of caught.problems) (byField[problem.field] ??= []).push(problem.message);
@@ -138,8 +159,9 @@ export default function ReportFault() {
           </div>
           {errorsFor("priority")}
         </fieldset>
+        <PhotoPicker files={photos} onChange={setPhotos} disabled={submitting} />
         <button type="submit" disabled={submitting}>
-          {submitting ? "Sending..." : "Send report"}
+          {progress ? `Adding photo ${progress.current} of ${progress.total}...` : submitting ? "Sending..." : "Send report"}
         </button>
       </form>
     </section>

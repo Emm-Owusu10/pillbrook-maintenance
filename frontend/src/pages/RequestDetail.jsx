@@ -1,15 +1,31 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
 import { ApiError, apiFetch } from "../api.js";
+import { useAuth } from "../auth.jsx";
+import ConfirmPanel from "../ConfirmPanel.jsx";
+import { checkPhotoFile, PHOTO_LIMITS } from "../photoRules.js";
 import { priorityLabel, statusLabel } from "../requestLabels.js";
+
+const WINDOW_MS = PHOTO_LIMITS.windowMinutes * 60 * 1000;
+
+function messageFor(error) {
+  if (error instanceof ApiError) return error.problems[0]?.message ?? "That did not work. Please try again.";
+  return "The server cannot be reached. Please try again later.";
+}
 
 // One report. Someone else's report and one that does not exist look the same to the server, and to this page.
 export default function RequestDetail() {
   const { requestId } = useParams();
   const location = useLocation();
+  const { user } = useAuth();
   const notice = location.state?.notice; // for example "Your report was sent."
+  const photoProblems = location.state?.problems ?? []; // photos that could not be added when the report was sent
   const [state, setState] = useState({ phase: "loading", request: null }); // loading, ready, missing or failed
+  const [busy, setBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [removing, setRemoving] = useState(null); // { photo, working, error } while a removal is being confirmed
+  const chooser = useRef(null);
 
   const load = useCallback(
     async (signal) => {
@@ -34,6 +50,46 @@ export default function RequestDetail() {
     load(controller.signal);
     return () => controller.abort();
   }, [load]);
+
+  function changePhotos(update) {
+    setState((current) => ({
+      ...current,
+      request: { ...current.request, photos: update(current.request.photos ?? []) },
+    }));
+  }
+
+  async function addPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const problem = checkPhotoFile(file);
+    if (problem) {
+      setPhotoError(problem);
+      return;
+    }
+    setBusy(true);
+    setPhotoError("");
+    try {
+      const created = await apiFetch(`/api/requests/${requestId}/photos`, { method: "POST", body: file });
+      changePhotos((list) => [...list, created].sort((a, b) => a.slot - b.slot));
+    } catch (caught) {
+      setPhotoError(messageFor(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmRemoval() {
+    const { photo } = removing;
+    setRemoving({ photo, working: true, error: "" });
+    try {
+      await apiFetch(`/api/requests/${requestId}/photos/${photo.photo_id}`, { method: "DELETE" });
+      changePhotos((list) => list.filter((item) => item.photo_id !== photo.photo_id));
+      setRemoving(null);
+    } catch (caught) {
+      setRemoving({ photo, working: false, error: messageFor(caught) });
+    }
+  }
 
   if (state.phase === "loading") return <p>Loading the report...</p>;
 
@@ -64,6 +120,12 @@ export default function RequestDetail() {
   }
 
   const { request } = state;
+  const photos = request.photos ?? [];
+  const closesAt = new Date(new Date(request.created_at).getTime() + WINDOW_MS);
+  const canChange = user?.user_id === request.reporter.user_id && Date.now() <= closesAt.getTime();
+  const photoAddress = (photo, thumbnail) =>
+    `/api/requests/${request.request_id}/photos/${photo.photo_id}${thumbnail ? "/thumbnail" : ""}`;
+
   return (
     <section>
       {notice && (
@@ -71,6 +133,11 @@ export default function RequestDetail() {
           {notice}
         </p>
       )}
+      {photoProblems.map((problem) => (
+        <p key={problem} className="warning" role="alert">
+          {`${problem} You can add it again below for ${PHOTO_LIMITS.windowMinutes} minutes after sending the report.`}
+        </p>
+      ))}
       <h1>Request {request.request_number}</h1>
       <p>
         <span className="badge">{statusLabel(request.status)}</span>
@@ -86,9 +153,82 @@ export default function RequestDetail() {
         <dt>Sent</dt>
         <dd>{new Date(request.created_at).toLocaleString()}</dd>
       </dl>
-      <p>
-        <Link to="/requests/new">Report another fault</Link>
-      </p>
+
+      <section aria-labelledby="photos-heading" className="photos">
+        <h2 id="photos-heading">Photos</h2>
+        {photos.length === 0 && <p>{canChange ? "No photos yet." : "No photos."}</p>}
+        {photos.length > 0 && (
+          <ul className="photo-grid">
+            {photos.map((photo) => (
+              <li key={photo.photo_id}>
+                <a
+                  href={photoAddress(photo, false)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open photo ${photo.slot} full size`}
+                >
+                  <img
+                    src={photoAddress(photo, true)}
+                    alt={`Photo ${photo.slot} of Request ${request.request_number}`}
+                    loading="lazy"
+                    style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+                  />
+                </a>
+                {canChange && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setRemoving({ photo, working: false, error: "" })}
+                    disabled={busy}
+                  >
+                    {`Remove photo ${photo.slot}`}
+                  </button>
+                )}
+                {removing?.photo.photo_id === photo.photo_id && (
+                  <ConfirmPanel
+                    title={`Remove photo ${photo.slot}?`}
+                    confirmLabel="Yes, remove photo"
+                    danger
+                    working={removing.working}
+                    error={removing.error}
+                    onConfirm={confirmRemoval}
+                    onCancel={() => setRemoving(null)}
+                  >
+                    <p>The photo will be deleted and cannot be brought back.</p>
+                  </ConfirmPanel>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {photoError && (
+          <p className="error" role="alert">
+            {photoError}
+          </p>
+        )}
+        {canChange && photos.length < PHOTO_LIMITS.maxPhotos && (
+          <>
+            <button type="button" className="secondary" onClick={() => chooser.current?.click()} disabled={busy}>
+              {busy ? "Adding photo..." : "Add photo"}
+            </button>
+            <input
+              ref={chooser}
+              type="file"
+              hidden
+              accept={PHOTO_LIMITS.accept}
+              aria-label="Choose a photo to add"
+              onChange={addPhoto}
+            />
+          </>
+        )}
+        {canChange && (
+          <p className="hint">
+            {`You can add or remove photos until ${closesAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`}
+          </p>
+        )}
+      </section>
+
+      
     </section>
   );
 }
