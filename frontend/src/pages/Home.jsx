@@ -41,7 +41,11 @@ function HomeContent() {
             </Link>
           </p>
         )}
-        <p>You can report a fault now. Following your reports and photos arrive in the next steps.</p>
+        {can("view_own_requests") && (
+          <p>
+            <Link to="/my-requests">My reports</Link> shows what you have reported and where each report stands.
+          </p>
+        )}
       </section>
     );
   }

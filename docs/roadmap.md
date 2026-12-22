@@ -23,9 +23,9 @@ Order of work: Step 3.4 (notifications) is done before Step 3.2 (photos), at the
 | Later | Real email sending: Resend with pbafish.com (for example notify.pbafish.com), daily cap, a built-in HTTPS call | Turns FR2 and FR7 on | Postponed |
 | 3.1 | Submit, validate, store requests | FR11, FR12, FR14 | Done |
 | 3.2 | Photos: validation, metadata removal, private storage | FR13, SR7 | Done (3.2a API, 3.2b screens) |
-| 3.3 | Own requests, edit window | FR15, FR16 | 3.3a done; 3.3b in progress|
+| 3.3 | Own requests, edit window | FR15, FR16 |Done (3.3a API, 3.3b screens)|
 | 3.4 | In-app notifications for new requests | FR24, FR27 | Done |
-| 3.5 | Dashboard with filters; search | FR17, FR18 | Not started |
+| 3.5 | Dashboard with filters; search | FR17, FR18 | Next (plan awaiting approval) |
 | 3.6 | In Progress and action records | FR19, FR20 | Not started |
 | 3.7 | Fixed, confirm or reopen, related notifications | FR21, FR22, FR25, FR26 | Not started |
 | 3.8 | Close unanswered requests | FR23 | Not started |

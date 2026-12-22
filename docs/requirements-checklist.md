@@ -21,8 +21,8 @@ FR11: **API verified; screens in 3.1b; photos in 3.2** | 16 API tests; a live re
 FR12: **API verified** | 26 tests: every field named, all problems at once, database rules as a second layer
 | FR13 | Photo rules: type, size, metadata removal, private storage | 3.2 | Done | FR13: **Verified** | 53 backend tests, 35 screen tests and browser checks: up to two photos, safe processing, 15-minute window, access rules, previews and retry
 FR14: **API verified** | Saved with reporter, time and status Open; request number; audit entry
-| FR15 | Reporter edits within 15 minutes, before action | 3.3 | Done |FR15: **API verified; screens in 3.3b** | 20 API tests: reporter only, 15 minutes, Open only, history, ten changes, audit without text; live check
-| FR16 | Reporter views own requests, status, photos | 3.3 | Done |FR16: **API verified; screens in 3.3b** | 7 API tests and a live check: own reports newest first with status, photos and the edited note
+| FR15 | Reporter edits within 15 minutes, before action | 3.3 | Done |FR15: **Verified** | 20 API tests, 18 screen tests and browser checks: reporter only, 15 minutes, Open only, history for managers, "Edited" for the reporter
+| FR16 | Reporter views own requests, status, photos | 3.3 | Done |FR16: **Verified** | 7 API tests, 12 screen tests and browser checks: own reports newest first with status, photos and the edited note, status filter
 | FR17 | Dashboard with filters for Administrator and Facility Manager | 3.5 | Not started |
 | FR18 | Keyword search within permitted requests | 3.5 | Not started |
 | FR19 | Facility Manager sets In Progress | 3.6 | Not started |

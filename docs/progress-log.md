@@ -537,6 +537,33 @@ the new title and priority.
 issues in 3,189 lines. Checked live from PowerShell: a report sent, changed (location and priority), listed with the
 edited note, and the Administrator seeing who changed what, from what to what.
 
+## Step 3.3b: My reports, changing a report and its history: the screens (21 December)
+
+**Built:** a "My reports" page, in the menu and linked from the home page, listing the person's own reports newest
+first with the first photo as a small picture, number, status, priority, date, photo count and an "Edited" note,
+with a status filter, an empty state, and a note when only the latest 100 are shown; an "Edit this report" button on
+the Request page for the person who sent it, in the first 15 minutes and while the report is Open, opening the same
+four fields as when sending (shared with the report form), filled in with the report's own words, saying until what
+time it can be changed, keeping everything typed on any error, saying "You have not changed anything." when nothing
+differs, and afterwards showing "Your changes were saved." with an Edited badge and the time of the last change; a
+"Changes" section for Facility Managers and Administrators listing who changed the report, when, and for each field
+what it was and what it became, with priorities in words; photo buttons now also disappear once work has started.
+
+**Files:** `ReportFields.jsx`, `EditReportForm.jsx`, `pages/MyRequests.jsx` (new); `pages/ReportFault.jsx`,
+`pages/RequestDetail.jsx`, `pages/Home.jsx`, `navigation.js`, `App.jsx`, `styles.css` (changed); tests
+`pages/MyRequests.test.jsx` (12), `pages/EditReport.test.jsx` (13), `pages/RequestHistory.test.jsx` (5). No new
+packages; the backend did not change.
+
+**Results:** 285 frontend tests passed in 31 files (255 before, 30 new); build 60 modules, 319 kB (97 kB
+compressed); `npm audit` 0 vulnerabilities after one fix (see below). Checked in the browser: My reports with its
+filter, changing a report and the confirmation, the "nothing changed" and problem messages, the Administrator's
+Changes section, the end of the 15 minutes, and the phone layout.
+
+**Problems and fixes:**
+- `npm audit` reported a high-severity advisory in `parse5` (a denial of service in its handling of certain
+  characters). `npm audit fix` updated two packages; the tests, the build and the audit were run again afterwards.
+- The report form and the new edit form share their four fields. Before the change, the report form's page was
+  rendered both ways and compared: it is identical apart from the names of the priority options.
 
 
 

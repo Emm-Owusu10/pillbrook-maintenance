@@ -11,6 +11,7 @@ import ChangePassword from "./pages/ChangePassword.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
+import MyRequests from "./pages/MyRequests.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Notifications from "./pages/Notifications.jsx";
 import Register from "./pages/Register.jsx";
@@ -111,6 +112,14 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/account" element={<Account />} />
             <Route path="/change-password" element={<ChangePassword />} />
+                        <Route
+              path="/my-requests"
+              element={
+                <RequirePermission permission="view_own_requests">
+                  <MyRequests />
+                </RequirePermission>
+              }
+            />
                         <Route
               path="/notifications"
               element={

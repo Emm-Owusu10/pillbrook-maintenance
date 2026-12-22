@@ -4,10 +4,15 @@ import { Link, useLocation, useParams } from "react-router";
 import { ApiError, apiFetch } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import ConfirmPanel from "../ConfirmPanel.jsx";
+import EditReportForm from "../EditReportForm.jsx";
 import { checkPhotoFile, PHOTO_LIMITS } from "../photoRules.js";
 import { priorityLabel, statusLabel } from "../requestLabels.js";
 
 const WINDOW_MS = PHOTO_LIMITS.windowMinutes * 60 * 1000;
+const FIELD_LABELS = { title: "Title", description: "Description", location: "Where", priority: "Priority" };
+
+const shownValue = (field, value) => (field === "priority" ? priorityLabel(value) : value);
+const clock = (date) => date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 function messageFor(error) {
   if (error instanceof ApiError) return error.problems[0]?.message ?? "That did not work. Please try again.";
@@ -22,6 +27,8 @@ export default function RequestDetail() {
   const notice = location.state?.notice; // for example "Your report was sent."
   const photoProblems = location.state?.problems ?? []; // photos that could not be added when the report was sent
   const [state, setState] = useState({ phase: "loading", request: null }); // loading, ready, missing or failed
+  const [editing, setEditing] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [removing, setRemoving] = useState(null); // { photo, working, error } while a removal is being confirmed
@@ -56,6 +63,12 @@ export default function RequestDetail() {
       ...current,
       request: { ...current.request, photos: update(current.request.photos ?? []) },
     }));
+  }
+
+  function saved(updated) {
+    setState({ phase: "ready", request: updated });
+    setEditing(false);
+    setSavedNotice("Your changes were saved.");
   }
 
   async function addPhoto(event) {
@@ -121,16 +134,20 @@ export default function RequestDetail() {
 
   const { request } = state;
   const photos = request.photos ?? [];
+  const edits = request.edits ?? [];
   const closesAt = new Date(new Date(request.created_at).getTime() + WINDOW_MS);
-  const canChange = user?.user_id === request.reporter.user_id && Date.now() <= closesAt.getTime();
+  // The person who sent the report may change it (and its photos) for fifteen minutes, until work on it starts.
+  const canChange =
+    user?.user_id === request.reporter.user_id && Date.now() <= closesAt.getTime() && request.status === "open";
   const photoAddress = (photo, thumbnail) =>
     `/api/requests/${request.request_id}/photos/${photo.photo_id}${thumbnail ? "/thumbnail" : ""}`;
+  const shownNotice = savedNotice || notice;
 
   return (
     <section>
-      {notice && (
+      {shownNotice && (
         <p className="notice" role="status">
-          {notice}
+          {shownNotice}
         </p>
       )}
       {photoProblems.map((problem) => (
@@ -142,17 +159,36 @@ export default function RequestDetail() {
       <p>
         <span className="badge">{statusLabel(request.status)}</span>
         <span className={`badge priority-${request.priority}`}>{priorityLabel(request.priority)} priority</span>
+        {request.edited_at && <span className="badge">Edited</span>}
       </p>
-      <h2>{request.title}</h2>
-      <p className="description">{request.description}</p>
-      <dl className="details">
-        <dt>Where</dt>
-        <dd>{request.location}</dd>
-        <dt>Reported by</dt>
-        <dd>{request.reporter.name}</dd>
-        <dt>Sent</dt>
-        <dd>{new Date(request.created_at).toLocaleString()}</dd>
-      </dl>
+
+      {editing ? (
+        <EditReportForm request={request} closesAt={closesAt} onSaved={saved} onCancel={() => setEditing(false)} />
+      ) : (
+        <>
+          <h2>{request.title}</h2>
+          <p className="description">{request.description}</p>
+          <dl className="details">
+            <dt>Where</dt>
+            <dd>{request.location}</dd>
+            <dt>Reported by</dt>
+            <dd>{request.reporter.name}</dd>
+            <dt>Sent</dt>
+            <dd>{new Date(request.created_at).toLocaleString()}</dd>
+          </dl>
+          {request.edited_at && (
+            <p className="hint">{`Last changed ${new Date(request.edited_at).toLocaleString()}.`}</p>
+          )}
+          {canChange && (
+            <p>
+              <button type="button" className="secondary" onClick={() => setEditing(true)}>
+                Edit this report
+              </button>
+              <span className="hint">{` You can change this report until ${clock(closesAt)}.`}</span>
+            </p>
+          )}
+        </>
+      )}
 
       <section aria-labelledby="photos-heading" className="photos">
         <h2 id="photos-heading">Photos</h2>
@@ -221,14 +257,30 @@ export default function RequestDetail() {
             />
           </>
         )}
-        {canChange && (
-          <p className="hint">
-            {`You can add or remove photos until ${closesAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`}
-          </p>
-        )}
+        {canChange && <p className="hint">{`You can add or remove photos until ${clock(closesAt)}.`}</p>}
       </section>
 
-      
+      {edits.length > 0 && (
+        <section aria-labelledby="history-heading" className="history">
+          <h2 id="history-heading">Changes</h2>
+          <ul>
+            {edits.map((edit, index) => (
+              <li key={`${edit.edited_at}-${index}`}>
+                <p>{`${edit.editor} changed this report on ${new Date(edit.edited_at).toLocaleString()}.`}</p>
+                <ul className="change-list">
+                  {edit.changes.map((change) => (
+                    <li key={change.field}>
+                      <strong>{FIELD_LABELS[change.field] ?? change.field}</strong>
+                      <span className="change-text">{`Was: ${shownValue(change.field, change.old)}`}</span>
+                      <span className="change-text">{`Now: ${shownValue(change.field, change.new)}`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </section>
   );
 }

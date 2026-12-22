@@ -2,6 +2,7 @@
 // An item without a "permission" is for any signed-in person.
 export const NAV_ITEMS = [
   { to: "/requests/new", label: "Report a fault", permission: "submit_request" },
+  { to: "/my-requests", label: "My reports", permission: "view_own_requests" },
   { to: "/account", label: "My account" },
   { to: "/change-password", label: "Change password" },
   { to: "/admin/users", label: "Users", permission: "manage_users" },

@@ -863,3 +863,102 @@ button.danger:hover {
 .photos {
   margin: 1.5rem 0;
 }
+
+
+/* ---- My reports, editing and history (Step 3.3b) ---- */
+
+.status-filter {
+  max-width: 16rem;
+}
+
+.my-requests {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-requests li {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.my-requests a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.my-requests a:hover {
+  background: var(--soft);
+}
+
+.my-requests img,
+.no-photo {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.my-request-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.my-request-title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.my-request-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.edit-form {
+  margin: 1rem 0;
+}
+
+.history {
+  margin: 1.5rem 0;
+}
+
+.history ul {
+  padding-left: 1.25rem;
+}
+
+.change-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.change-list li {
+  margin-bottom: 0.75rem;
+}
+
+.change-list strong,
+.change-text {
+  display: block;
+}
+
+.change-text {
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
