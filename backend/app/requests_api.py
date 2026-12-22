@@ -1,35 +1,61 @@
-"""Fault reports: sending one and opening one (requirements FR11, FR12, FR14, FR24, SR5)."""
+"""Fault reports: sending, opening, listing and changing them (requirements FR11 to FR16, FR24, SR5)."""
 import logging
 import math
 import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from . import audit
 from .access import Auth, require_permission
 from .database import get_db
-from .models import MaintenanceRequest
+from .models import MaintenanceRequest, RequestEdit
 from .notifications import notify_new_request
 from .permissions import Permission, has_permission
 from .request_rules import (
     DUPLICATE_WINDOW,
+    MAX_EDITS,
     RATE_LIMIT,
     RATE_WINDOW,
     check_request,
+    edit_blocked_reason,
+    find_changes,
     rate_limit_wait,
 )
-from .schemas import PhotoOut, ReporterOut, RequestIn, RequestOut
+from .schemas import (
+    ChangeOut,
+    EditOut,
+    MyRequestOut,
+    MyRequestsOut,
+    PhotoOut,
+    ReporterOut,
+    RequestIn,
+    RequestOut,
+)
 
 logger = logging.getLogger("pillbrook.requests")
 router = APIRouter(prefix="/requests", tags=["requests"])
 
 NOT_FOUND_MESSAGE = "There is no such request."  # the same words whether it does not exist or is not yours
+EDIT_WINDOW_CLOSED = "A report can be changed only in the 15 minutes after it is sent."
+EDIT_HANDLED = "A report can no longer be changed once work on it has started."
+TOO_MANY_EDITS = "This report has already been changed as many times as it can be."
+MINE_LIMIT = 100  # the latest hundred of a person's own reports
+
+see_own = require_permission(Permission.VIEW_OWN_REQUESTS)
 
 
-def _out(row: MaintenanceRequest) -> RequestOut:
+def _out(db: Session, row: MaintenanceRequest, *, history: bool) -> RequestOut:
+    """The report as shown. The history of changes is for Facility Managers and Administrators only; everyone
+    who can see the report can see when it was last changed."""
+    edits = db.scalars(
+        select(RequestEdit)
+        .where(RequestEdit.request_id == row.request_id)
+        .options(joinedload(RequestEdit.editor))
+        .order_by(RequestEdit.created_at)
+    ).all()
     return RequestOut(
         request_id=row.request_id,
         request_number=row.request_number,
@@ -42,6 +68,17 @@ def _out(row: MaintenanceRequest) -> RequestOut:
         updated_at=row.updated_at,
         reporter=ReporterOut(user_id=row.reporter.user_id, name=row.reporter.name),
         photos=[PhotoOut.from_row(photo) for photo in row.photos],
+        edited_at=edits[-1].created_at if edits else None,
+        edits=[
+            EditOut(
+                edited_at=edit.created_at,
+                editor=edit.editor.name,
+                changes=[ChangeOut(**change) for change in edit.changes],
+            )
+            for edit in edits
+        ]
+        if history
+        else [],
     )
 
 
@@ -108,7 +145,7 @@ def submit_request(
         db, audit.REQUEST_SUBMITTED, actor_id=user_id, target=f"Request {row.request_number}", detail=f"priority {row.priority}"
     )
     db.commit()  # the report is saved
-    response = _out(row)
+    response = _out(db, row, history=False)
 
     # Only now are the Facility Managers and Administrators told. A problem here is logged and never loses the report.
     try:
@@ -119,17 +156,96 @@ def submit_request(
     return response
 
 
+# This comes before the route for one report, so that "mine" is not mistaken for a report identifier.
+@router.get("/mine", response_model=MyRequestsOut)
+def my_requests(db: Session = Depends(get_db), auth: Auth = Depends(see_own)):
+    """The person's own reports, newest first (requirement FR16)."""
+    mine = MaintenanceRequest.reporter_id == auth.user.user_id
+    total = db.scalar(select(func.count()).select_from(MaintenanceRequest).where(mine))
+    rows = db.scalars(
+        select(MaintenanceRequest)
+        .where(mine)
+        .options(selectinload(MaintenanceRequest.photos))
+        .order_by(MaintenanceRequest.created_at.desc(), MaintenanceRequest.request_number.desc())
+        .limit(MINE_LIMIT)
+    ).all()
+    edited = (
+        set(db.scalars(select(RequestEdit.request_id).where(RequestEdit.request_id.in_([r.request_id for r in rows])).distinct()).all())
+        if rows
+        else set()
+    )
+    return MyRequestsOut(
+        requests=[
+            MyRequestOut(
+                request_id=row.request_id,
+                request_number=row.request_number,
+                title=row.title,
+                priority=row.priority,
+                status=row.status,
+                created_at=row.created_at,
+                updated_at=row.updated_at,
+                photo_count=len(row.photos),
+                first_photo_id=row.photos[0].photo_id if row.photos else None,
+                edited=row.request_id in edited,
+            )
+            for row in rows
+        ],
+        total=total,
+    )
+
+
 @router.get("/{request_id}", response_model=RequestOut)
-def get_request(
-    request_id: uuid.UUID,
-    db: Session = Depends(get_db),
-    auth: Auth = Depends(require_permission(Permission.VIEW_OWN_REQUESTS)),
-):
+def get_request(request_id: uuid.UUID, db: Session = Depends(get_db), auth: Auth = Depends(see_own)):
     """Open one report: your own, or any report if your role allows it. Someone else's looks like a missing one."""
     row = db.get(MaintenanceRequest, request_id)
-    allowed = row is not None and (
-        row.reporter_id == auth.user.user_id or has_permission(auth.user.role, Permission.VIEW_ALL_REQUESTS)
-    )
+    sees_all = has_permission(auth.user.role, Permission.VIEW_ALL_REQUESTS)
+    allowed = row is not None and (row.reporter_id == auth.user.user_id or sees_all)
     if not allowed:
         raise HTTPException(status_code=404, detail=NOT_FOUND_MESSAGE)
-    return _out(row)
+    return _out(db, row, history=sees_all)
+
+
+@router.put("/{request_id}", response_model=RequestOut)
+def edit_request(
+    request_id: uuid.UUID,
+    body: RequestIn,
+    db: Session = Depends(get_db),
+    auth: Auth = Depends(require_permission(Permission.SUBMIT_REQUEST, changes_data=True)),
+):
+    """Change a report (requirement FR15): only by the person who sent it, only in the first fifteen minutes, and only
+    while nobody has started work on it. Every change is recorded with what it was and what it became."""
+    # The row is locked, so a change cannot slip in at the very moment work on the report starts.
+    row = db.scalar(select(MaintenanceRequest).where(MaintenanceRequest.request_id == request_id).with_for_update())
+    if row is None or row.reporter_id != auth.user.user_id:
+        raise HTTPException(status_code=404, detail=NOT_FOUND_MESSAGE)
+    now = datetime.now(timezone.utc)
+    reason = edit_blocked_reason(row.created_at, row.status, now)
+    if reason == "window":
+        raise HTTPException(status_code=403, detail=EDIT_WINDOW_CLOSED)
+    if reason == "handled":
+        raise HTTPException(status_code=403, detail=EDIT_HANDLED)
+
+    values, problems = check_request(body.title, body.description, body.location, body.priority)
+    if problems:
+        raise HTTPException(status_code=422, detail=problems)
+
+    current = {"title": row.title, "description": row.description, "location": row.location, "priority": row.priority}
+    changes = find_changes(current, values)
+    if changes:  # nothing different means nothing to record
+        so_far = db.scalar(select(func.count()).select_from(RequestEdit).where(RequestEdit.request_id == request_id))
+        if so_far >= MAX_EDITS:
+            raise HTTPException(status_code=409, detail=TOO_MANY_EDITS)
+        for change in changes:
+            setattr(row, change["field"], change["new"])
+        row.updated_at = now
+        db.add(RequestEdit(request_id=request_id, editor_id=auth.user.user_id, changes=changes, created_at=now))
+        # The log says which fields changed, never what they said.
+        audit.record(
+            db,
+            audit.REQUEST_EDITED,
+            actor_id=auth.user.user_id,
+            target=f"Request {row.request_number}",
+            detail=", ".join(sorted(change["field"] for change in changes)),
+        )
+        db.commit()
+    return _out(db, row, history=False)

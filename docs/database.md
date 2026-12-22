@@ -1,6 +1,6 @@
 # Database
 
-Current state: eight tables (users, sessions, audit_log, farm_settings, auth_tokens, maintenance_requests, notifications, photos). Migrations 0001 to 0008
+Current state: nine tables (users, sessions, audit_log, farm_settings, auth_tokens, maintenance_requests, notifications, photos, request_edits). Migrations 0001 to 0009.
 
 ## Accounts and databases
 
@@ -27,6 +27,7 @@ Current state: eight tables (users, sessions, audit_log, farm_settings, auth_tok
 | `0006` | Creates `maintenance_requests`: a UUID key, a sequential request number, the reporter (a person with reports cannot be deleted), title, description, location, priority, status, and created and changed times. Checks limit the priority to `low`, `medium`, `high` and the status to `open`, `in_progress`, `fixed`, `completed`, `closed`, and refuse a blank title, description or location. |
 | `0007` | Creates `notifications`: the recipient, the report, who caused it, the kind of event, when it was read and when it was made, with an index for the list and a second, smaller index for unread notifications only. A check limits the kind to `new_request` for now. |
 | `0008` | Creates `photos`: the report, who uploaded it, its place (1 or 2), its size and when. Checks allow only places 1 and 2 and positive sizes, and a unique rule allows one photo per place on a report. The picture files themselves are not in the database. |
+| `0009` | Creates `request_edits`: for each change to a report, who made it, when, and a list of what each field was and became. A check requires the list to be a list. |
 
 
 ## Tables
@@ -129,6 +130,16 @@ The application account can add and read rows but never change or delete them.
 | `slot` | small number | 1 or 2. Unique with `request_id`, so a report has at most two photos |
 | `width`, `height` | whole numbers | Of the stored photo, in pixels |
 | `size_bytes` | whole number | Of the stored photo |
+| `created_at` | timestamp with time zone | |
+
+### `request_edits` (0009)
+
+| Column | Type | Notes |
+|---|---|---|
+| `edit_id` | UUID | Primary key |
+| `request_id` | UUID | The report. Removed with it |
+| `editor_id` | UUID | The person who made the change. Cannot be removed while they have changes |
+| `changes` | JSON list | Each entry: `field`, `old`, `new`. A check requires it to be a list |
 | `created_at` | timestamp with time zone | |
 
 

@@ -151,6 +151,18 @@ class PhotoOut(BaseModel):
             created_at=row.created_at,
         )
 
+
+class ChangeOut(BaseModel):
+    field: str
+    old: str
+    new: str
+
+
+class EditOut(BaseModel):
+    edited_at: datetime
+    editor: str
+    changes: list[ChangeOut]
+
 class RequestOut(BaseModel):
     request_id: uuid.UUID
     request_number: int
@@ -163,6 +175,8 @@ class RequestOut(BaseModel):
     updated_at: datetime
     reporter: ReporterOut
     photos: list[PhotoOut] = []
+    edited_at: datetime | None = None
+    edits: list[EditOut] = []
 
 
 
@@ -190,3 +204,23 @@ class NotificationListOut(BaseModel):
 
 class UnreadCountOut(BaseModel):
     unread_count: int
+
+
+
+
+class MyRequestOut(BaseModel):
+    request_id: uuid.UUID
+    request_number: int
+    title: str
+    priority: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    photo_count: int
+    first_photo_id: uuid.UUID | None
+    edited: bool
+
+
+class MyRequestsOut(BaseModel):
+    requests: list[MyRequestOut]
+    total: int

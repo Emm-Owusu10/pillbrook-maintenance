@@ -33,6 +33,7 @@ ACCESS_CODE_VIEWED = "access_code_viewed"
 REQUEST_SUBMITTED = "request_submitted"
 PHOTO_ADDED = "photo_added"
 PHOTO_REMOVED = "photo_removed"
+REQUEST_EDITED = "request_edited"
 
 
 def record(

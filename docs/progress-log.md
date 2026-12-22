@@ -514,6 +514,29 @@ repeated). Checked in the browser: choosing, previewing and removing photos, a r
 photo, sending a report with two photos, the thumbnails opening full size, adding and removing a photo on the
 Request page, the Administrator's view without controls, and the phone layout.
 
+## Step 3.3a: Own reports and changing a report: the API (20 December)
+
+**Built:** the `request_edits` table (migration 0009) recording every change to a report as one row with who, when,
+and for each field what it was and what it became; `PUT /api/requests/{id}` to change the title, description,
+location and priority with the same checks as when sending (every problem named), only by the person who sent the
+report, only in the first 15 minutes and only while the report is still Open (the report row is locked during the
+change so it cannot cross the moment work starts), nothing recorded when nothing differs, at most 10 changes per
+report, an audit entry naming the fields but never their text; the same two-part rule now also applies to photos;
+`GET /api/requests/{id}` now says when a report was last changed (to everyone who can open it) and shows the history
+of changes only to Facility Managers and Administrators; `GET /api/requests/mine`: the person's own reports,
+newest first, up to 100 with the total, with status, priority, photo count, first photo and whether it was changed.
+No notification is sent for a change: a notification's wording is built from the current report, so it always shows
+the new title and priority.
+
+**Files:** `alembic/versions/0009_request_edits.py` (new); `app/requests_api.py` (rewritten), `app/models.py`,
+`app/schemas.py`, `app/request_rules.py`, `app/photos_api.py`, `app/audit.py` (changed); tests `test_edit_rules.py`
+(6), `test_request_edits_api.py` (14), `test_my_requests_api.py` (7), `test_database.py` and `test_requests_api.py`
+(changed). No new packages.
+
+**Results:** 450 backend tests passed (423 before, 27 new); migration 0009 applied; `pip-audit` clean; `bandit` 0
+issues in 3,189 lines. Checked live from PowerShell: a report sent, changed (location and priority), listed with the
+edited note, and the Administrator seeing who changed what, from what to what.
+
 
 
 

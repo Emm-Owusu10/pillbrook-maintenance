@@ -148,6 +148,11 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | D132 | The screens check a chosen photo's type, size and number before sending, only to save a slow upload that is certain to fail. The server checks everything again by looking at the file. | The screen check is a courtesy; the server is the authority. |
 | D133 | The Request page shows photos as thumbnails that open full size in a new tab. Only the person who sent the report can add or remove photos, only for 15 minutes (the page says until what time), and removing asks first. Facility Managers and the Administrator can view but not change. | The same rules as the server, shown plainly. |
 | D134 | The Request page has no "Report another fault" link. "Report a fault" stays in the menu and on the home page. | Requested by the Administrator on 20 December; the link was redundant. |
+| D135 | The person who sent a report may change its title, description, location and priority, only in the first 15 minutes and only while it is still Open. The same two-part rule applies to its photos. | FR15: a report can be corrected until work begins; the two rules agree. |
+| D136 | Every change is recorded in `request_edits`: who, when, and for each field what it was and what it became. Nothing is recorded when nothing differs. A report can be changed at most 10 times. The audit log names the fields changed, never their text. | A complete, honest history without flooding it. |
+| D137 | Facility Managers and the Administrator see the history of changes on the Request page; the person who sent the report sees only that it was edited, and when. Changing a report sends no new notification, because a notification's wording is built from the current report. | Managers can see exactly what changed without extra noise. Revisit with the dashboard (Step 3.5). |
+| D138 | While a report is being changed its row is locked, so a change cannot cross the moment work on it starts (Step 3.6). | Two people acting at once cannot leave a report in a state nobody chose. |
+| D139 | "My reports" lists the person's own reports, newest first, up to 100 with the total. For a Facility Manager or the Administrator it is the reports they themselves sent; the view of everyone's reports comes with the dashboard (Step 3.5). | FR16 for everyone, without mixing in the oversight view. |
 
 
 
@@ -200,3 +205,4 @@ Every decision that shaped the system, with the reason. Dates are 2026.
 | Photo retention (how long photos are kept after a report is closed) | Decision SR15 |
 | Chapter Three: photo handling (accepted types, redrawing, removal of hidden data, the two-photo and 15-minute rules); the upload limit is per server process and resets on restart | Before the chapter is submitted |
 | Chapter Four screenshots for photos: the form with two previews, the Request page with photos and the 15-minute note, a refused file, the Facility Manager's view without controls | Before the chapter is submitted |
+| Chapter Three: the 15-minute rule for changing a report and its photos also requires the report to be Open; the history of changes is visible to managers and the Administrator only | Before the chapter is submitted |

@@ -17,7 +17,7 @@ from .models import MaintenanceRequest, Photo
 from .permissions import Permission, has_permission
 from .photo_processing import MAX_UPLOAD_BYTES, PhotoRejected, process_photo
 from .photo_store import PhotoStore, photo_keys
-from .request_rules import MAX_PHOTOS, edit_window_open
+from .request_rules import MAX_PHOTOS, edit_blocked_reason
 from .schemas import PhotoOut
 
 logger = logging.getLogger("pillbrook.photos")
@@ -27,6 +27,7 @@ REPORT_NOT_FOUND = "There is no such request."  # the same words whether it does
 PHOTO_NOT_FOUND = "There is no such photo."
 UNAVAILABLE = "Photos are not available right now."
 WINDOW_CLOSED = "Photos can be added or removed only in the 15 minutes after a report is sent."
+HANDLED = "Photos can no longer be changed once work on the report has started."
 FULL = "This report already has two photos."
 TOO_LARGE = "The photo is larger than 10 MB."
 NOT_SAVED = "The photo could not be saved. Please try again."
@@ -47,8 +48,11 @@ def _own_open_report(db: Session, auth: Auth, request_id: uuid.UUID) -> Maintena
     report = db.get(MaintenanceRequest, request_id)
     if report is None or report.reporter_id != auth.user.user_id:
         raise HTTPException(status_code=404, detail=REPORT_NOT_FOUND)
-    if not edit_window_open(report.created_at, datetime.now(timezone.utc)):
+    reason = edit_blocked_reason(report.created_at, report.status, datetime.now(timezone.utc))
+    if reason == "window":
         raise HTTPException(status_code=403, detail=WINDOW_CLOSED)
+    if reason == "handled":
+        raise HTTPException(status_code=403, detail=HANDLED)
     return report
 
 

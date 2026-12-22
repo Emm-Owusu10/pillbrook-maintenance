@@ -13,6 +13,8 @@ DUPLICATE_WINDOW = timedelta(minutes=2)  # an identical report inside this time 
 
 EDIT_WINDOW = timedelta(minutes=15)   # the reporter may change a report, and its photos, for this long
 MAX_PHOTOS = 2                        # photos on one report
+MAX_EDITS = 10                        # times one report may be changed
+EDITABLE_FIELDS = ("title", "description", "location", "priority")
 
 
 def _tidy(value: str) -> str:
@@ -77,3 +79,26 @@ def rate_limit_wait(
 def edit_window_open(created_at: datetime, now: datetime) -> bool:
     """True while the reporter may still change the report and its photos."""
     return now - created_at <= EDIT_WINDOW
+
+
+
+def edit_blocked_reason(created_at: datetime, status: str, now: datetime) -> str | None:
+    """Why a report can no longer be changed, or None while it can.
+
+    It can be changed only in the first fifteen minutes AND only while nobody has started work on it (status open).
+    "window" is reported first if both apply.
+    """
+    if not edit_window_open(created_at, now):
+        return "window"
+    if status != "open":
+        return "handled"
+    return None
+
+
+def find_changes(current: dict[str, str], updated: dict[str, str]) -> list[dict[str, str]]:
+    """What differs between the stored report and the new values, in a fixed order of fields."""
+    return [
+        {"field": field, "old": current[field], "new": updated[field]}
+        for field in EDITABLE_FIELDS
+        if current[field] != updated[field]
+    ]

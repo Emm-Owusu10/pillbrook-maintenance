@@ -18,6 +18,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import JSONB
 
 from .database import Base
 
@@ -191,3 +192,24 @@ class Photo(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
 
     request: Mapped[MaintenanceRequest] = relationship(back_populates="photos")
+
+
+
+class RequestEdit(Base):
+    """One change made to a report in its first fifteen minutes: who, when, and what each field was and became."""
+
+    __tablename__ = "request_edits"
+    __table_args__ = (
+        CheckConstraint("jsonb_typeof(changes) = 'array'", name="changes_is_a_list"),
+        Index("ix_request_edits_request_created", "request_id", "created_at"),
+    )
+
+    edit_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
+    )
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("maintenance_requests.request_id", ondelete="CASCADE"))
+    editor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id", ondelete="RESTRICT"))
+    changes: Mapped[list] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+
+    editor: Mapped[User] = relationship()

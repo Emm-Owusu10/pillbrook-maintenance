@@ -32,6 +32,8 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | GET | `/api/requests/{request_id}/photos/{photo_id}` | `view_own_requests` | The photo (JPEG). Reporter, Facility Managers and Administrators; otherwise 404 |
 | GET | `/api/requests/{request_id}/photos/{photo_id}/thumbnail` | `view_own_requests` | The 320-pixel thumbnail, same rules |
 | DELETE | `/api/requests/{request_id}/photos/{photo_id}` | `submit_request` | Plus `X-CSRF-Token`. Only the reporter, within 15 minutes; 204 |
+| GET | `/api/requests/mine` | `view_own_requests` | Your own reports, newest first, up to 100, with `total`; each row has status, priority, photo count, first photo and `edited` |
+| PUT | `/api/requests/{request_id}` | `submit_request` | Body `{"title","description","location","priority"}` plus `X-CSRF-Token`. Only the reporter, in the first 15 minutes, while Open; returns the report |
 
 
 ## Answers to know
@@ -68,6 +70,10 @@ A photo refused for its content answers `422` with the field `photo`. `413` mean
 already has two photos, `403` means the 15 minutes have passed, `429` means 30 photos in the last hour (see
 `Retry-After`), and `503` means photos are switched off or the file could not be saved. A report's `photos` list
 holds the number, size and place of each photo, never a file name.
+A report can be changed only by the person who sent it (anyone else gets `404`). `403` means the 15 minutes have
+passed or work on the report has started, `409` means the report has been changed 10 times, and `422` lists the
+problems, one per field. A report shows `edited_at` (when it was last changed) to everyone who can open it, and
+`edits` (the history, with old and new values) only to Facility Managers and Administrators.
 
 
 ## Sessions
