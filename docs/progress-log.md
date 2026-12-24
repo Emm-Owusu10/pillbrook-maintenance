@@ -565,6 +565,26 @@ Changes section, the end of the 15 minutes, and the phone layout.
 - The report form and the new edit form share their four fields. Before the change, the report form's page was
   rendered both ways and compared: it is identical apart from the names of the priority options.
 
+## Step 3.5a: The dashboard list: the API (23 December)
+
+**Built:** `GET /api/requests` for Facility Managers and the Administrator only (Staff are refused): everyone's
+reports filtered by status, priority and a range of dates (whole days, both ends included, counted in UTC), searched
+by keyword (every word must be found in the title, description, location or the reporter's name, capitals ignored; a
+number also finds that request; `%` and `_` mean themselves), sorted newest first, oldest first or highest priority
+first, and cut into pages of 25 with the total, the page and the number of pages; a page past the end shows the last
+page; each row carries the number, title, place, priority, status, reporter, dates, photo count, first photo and an
+Edited flag, and never the description or an email address. Filtering, searching, sorting and paging all happen on
+the server, so the browser receives one page.
+
+**Files:** `app/dashboard_rules.py` (new); `app/requests_api.py`, `app/schemas.py` (changed); tests
+`test_dashboard_rules.py` (8), `test_dashboard_api.py` (15). No new packages and no migration.
+
+**Results:** 473 backend tests passed (450 before, 23 new), including one that lists, searches and sorts 5,000
+reports in well under the 3-second target; `bandit` 0 issues in 3,331 lines; `pip-audit` reported one advisory in
+Pillow (see D149). Checked live from PowerShell: the list, a priority-and-status filter, a keyword search, the
+priority sort, and a member of staff being refused.
+
+
 
 
 ## Unresolved

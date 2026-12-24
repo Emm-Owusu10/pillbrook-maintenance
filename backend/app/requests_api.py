@@ -2,16 +2,18 @@
 import logging
 import math
 import uuid
-from datetime import datetime, timezone
+from typing import Literal
+from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select, text
-from sqlalchemy.orm import Session, joinedload, selectinload
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import case, func, or_, select, text
+from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
 from . import audit
 from .access import Auth, require_permission
 from .database import get_db
-from .models import MaintenanceRequest, RequestEdit
+from .dashboard_rules import PAGE_SIZE, day_range, escape_like, page_window, search_words
+from .models import MaintenanceRequest, RequestEdit, User
 from .notifications import notify_new_request
 from .permissions import Permission, has_permission
 from .request_rules import (
@@ -32,7 +34,11 @@ from .schemas import (
     PhotoOut,
     ReporterOut,
     RequestIn,
+    RequestListOut,
     RequestOut,
+    RequestRowOut
+    
+    
 )
 
 logger = logging.getLogger("pillbrook.requests")
@@ -45,6 +51,11 @@ TOO_MANY_EDITS = "This report has already been changed as many times as it can b
 MINE_LIMIT = 100  # the latest hundred of a person's own reports
 
 see_own = require_permission(Permission.VIEW_OWN_REQUESTS)
+see_all = require_permission(Permission.VIEW_ALL_REQUESTS)
+
+Status = Literal["open", "in_progress", "fixed", "completed", "closed"]
+Priority = Literal["low", "medium", "high"]
+Sort = Literal["newest", "oldest", "priority"]
 
 
 def _out(db: Session, row: MaintenanceRequest, *, history: bool) -> RequestOut:
@@ -154,6 +165,97 @@ def submit_request(
         db.rollback()
         logger.exception("The notifications for Request %s could not be created", response.request_number)
     return response
+
+@router.get("", response_model=RequestListOut)
+def list_requests(
+    q: str = Query("", max_length=200),
+    status: Status | None = None,
+    priority: Priority | None = None,
+    sent_from: date | None = None,
+    sent_to: date | None = None,
+    sort: Sort = "newest",
+    page: int = Query(1, ge=1, le=100000),
+    db: Session = Depends(get_db),
+    auth: Auth = Depends(see_all),
+):
+    """Everyone's reports, for the dashboard of the Facility Manager and the Administrator (requirements FR17, FR18).
+
+    Filtered, searched, sorted and cut into pages here on the server, so the browser only ever receives one page."""
+    if sent_from and sent_to and sent_from > sent_to:
+        raise HTTPException(
+            status_code=422,
+            detail=[{"field": "sent_from", "message": "The first date must not be after the last date."}],
+        )
+
+    conditions = []
+    if status:
+        conditions.append(MaintenanceRequest.status == status)
+    if priority:
+        conditions.append(MaintenanceRequest.priority == priority)
+    start, end = day_range(sent_from, sent_to)
+    if start:
+        conditions.append(MaintenanceRequest.created_at >= start)
+    if end:
+        conditions.append(MaintenanceRequest.created_at < end)
+    for word in search_words(q):  # every word must be found somewhere in the report
+        pattern = f"%{escape_like(word)}%"
+        found = [
+            MaintenanceRequest.title.ilike(pattern, escape="\\"),
+            MaintenanceRequest.description.ilike(pattern, escape="\\"),
+            MaintenanceRequest.location.ilike(pattern, escape="\\"),
+            User.name.ilike(pattern, escape="\\"),
+        ]
+        if word.isascii() and word.isdigit() and len(word) <= 9:
+            found.append(MaintenanceRequest.request_number == int(word))  # a number also finds that request
+        conditions.append(or_(*found))
+
+    joined = MaintenanceRequest.reporter_id == User.user_id
+    total = db.scalar(select(func.count()).select_from(MaintenanceRequest).join(User, joined).where(*conditions))
+    shown, pages, offset = page_window(total, page)
+
+    rank = case((MaintenanceRequest.priority == "high", 0), (MaintenanceRequest.priority == "medium", 1), else_=2)
+    orders = {
+        "newest": (MaintenanceRequest.created_at.desc(), MaintenanceRequest.request_number.desc()),
+        "oldest": (MaintenanceRequest.created_at.asc(), MaintenanceRequest.request_number.asc()),
+        "priority": (rank.asc(), MaintenanceRequest.created_at.desc(), MaintenanceRequest.request_number.desc()),
+    }
+    rows = db.scalars(
+        select(MaintenanceRequest)
+        .join(User, joined)
+        .options(contains_eager(MaintenanceRequest.reporter), selectinload(MaintenanceRequest.photos))
+        .where(*conditions)
+        .order_by(*orders[sort])
+        .offset(offset)
+        .limit(PAGE_SIZE)
+    ).all()
+    edited = (
+        set(db.scalars(select(RequestEdit.request_id).where(RequestEdit.request_id.in_([r.request_id for r in rows])).distinct()).all())
+        if rows
+        else set()
+    )
+    return RequestListOut(
+        requests=[
+            RequestRowOut(
+                request_id=row.request_id,
+                request_number=row.request_number,
+                title=row.title,
+                location=row.location,
+                priority=row.priority,
+                status=row.status,
+                reporter_name=row.reporter.name,
+                created_at=row.created_at,
+                updated_at=row.updated_at,
+                photo_count=len(row.photos),
+                first_photo_id=row.photos[0].photo_id if row.photos else None,
+                edited=row.request_id in edited,
+            )
+            for row in rows
+        ],
+        total=total,
+        page=shown,
+        pages=pages,
+        page_size=PAGE_SIZE,
+    )
 
 
 # This comes before the route for one report, so that "mine" is not mistaken for a report identifier.

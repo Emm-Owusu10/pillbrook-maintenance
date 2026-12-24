@@ -224,3 +224,28 @@ class MyRequestOut(BaseModel):
 class MyRequestsOut(BaseModel):
     requests: list[MyRequestOut]
     total: int
+
+
+
+
+class RequestRowOut(BaseModel):
+    request_id: uuid.UUID
+    request_number: int
+    title: str
+    location: str
+    priority: str
+    status: str
+    reporter_name: str
+    created_at: datetime
+    updated_at: datetime
+    photo_count: int
+    first_photo_id: uuid.UUID | None
+    edited: bool
+
+
+class RequestListOut(BaseModel):
+    requests: list[RequestRowOut]
+    total: int
+    page: int
+    pages: int
+    page_size: int

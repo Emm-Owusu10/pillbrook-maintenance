@@ -34,6 +34,7 @@ All addresses start with `/api`. Interactive documentation is at `/api/docs` in 
 | DELETE | `/api/requests/{request_id}/photos/{photo_id}` | `submit_request` | Plus `X-CSRF-Token`. Only the reporter, within 15 minutes; 204 |
 | GET | `/api/requests/mine` | `view_own_requests` | Your own reports, newest first, up to 100, with `total`; each row has status, priority, photo count, first photo and `edited` |
 | PUT | `/api/requests/{request_id}` | `submit_request` | Body `{"title","description","location","priority"}` plus `X-CSRF-Token`. Only the reporter, in the first 15 minutes, while Open; returns the report |
+| GET | `/api/requests` | `view_all_requests` | Everyone's reports, one page of 25. Query: `q`, `status`, `priority`, `sent_from`, `sent_to` (dates), `sort` (`newest`, `oldest`, `priority`), `page`. Returns `requests`, `total`, `page`, `pages`, `page_size` |
 
 
 ## Answers to know
