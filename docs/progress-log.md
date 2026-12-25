@@ -584,6 +584,27 @@ reports in well under the 3-second target; `bandit` 0 issues in 3,331 lines; `pi
 Pillow (see D149). Checked live from PowerShell: the list, a priority-and-status filter, a keyword search, the
 priority sort, and a member of staff being refused.
 
+## Step 3.5b: The dashboard screen (24 December)
+
+**Built:** a Dashboard page for Facility Managers and the Administrator (first in their menu): a search box, filters
+for status, priority and the dates reports were sent, a choice of sorting (newest first, oldest first, highest
+priority first) and Clear filters; everything lives in the address, so a view can be bookmarked and Back works, and
+changing a filter returns to the first page; reports shown as a table on a computer and as cards on a phone, each
+with its first photo as a small picture, title and request number, priority, status, reporter, place, date, photo
+count and the Edited note; "Showing 26 to 50 of 132 reports" with Previous and Next; a page past the end is shown as
+the last page and the address is corrected; clear messages when nothing matches, when there are no reports at all,
+when the server cannot be reached (with a retry), and when the server refuses the dates.
+
+**Files:** `pages/Dashboard.jsx` (new); `App.jsx`, `navigation.js`, `pages/Home.jsx`, `styles.css` (changed); tests
+`pages/Dashboard.test.jsx` (21). No new packages; the backend did not change.
+
+**Results:** 306 frontend tests passed in 32 files (285 before, 21 new); build 61 modules, 326 kB (98 kB
+compressed); `npm audit` 0 vulnerabilities. Checked in the browser: the list, each filter, the search, the sorting,
+the address changing with every choice and Back, and the phone layout.
+
+**Notes:** the "Open the dashboard" button on the home page was found to be redundant; a landing rule and a tidier
+header are planned as Step 3.5c.
+
 
 
 

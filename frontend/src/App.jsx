@@ -8,6 +8,7 @@ import NotificationBell from "./NotificationBell.jsx";
 import AccessCode from "./pages/AccessCode.jsx";
 import Account from "./pages/Account.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
@@ -157,6 +158,14 @@ export default function App() {
         </Route>
         <Route element={<PageLayout wide />}>
           <Route element={<RequireAuth />}>
+                      <Route
+              path="/dashboard"
+              element={
+                <RequirePermission permission="view_all_requests">
+                  <Dashboard />
+                </RequirePermission>
+              }
+            />          
             <Route
               path="/admin/users"
               element={
@@ -164,6 +173,7 @@ export default function App() {
                   <Users />
                 </RequirePermission>
               }
+              
             />
           </Route>
         </Route>

@@ -23,8 +23,8 @@ FR12: **API verified** | 26 tests: every field named, all problems at once, data
 FR14: **API verified** | Saved with reporter, time and status Open; request number; audit entry
 | FR15 | Reporter edits within 15 minutes, before action | 3.3 | Done |FR15: **Verified** | 20 API tests, 18 screen tests and browser checks: reporter only, 15 minutes, Open only, history for managers, "Edited" for the reporter
 | FR16 | Reporter views own requests, status, photos | 3.3 | Done |FR16: **Verified** | 7 API tests, 12 screen tests and browser checks: own reports newest first with status, photos and the edited note, status filter
-| FR17 | Dashboard with filters for Administrator and Facility Manager | 3.5 | Done |FR17: **API verified; screens in 3.5b** | 15 API tests: filters by status, priority and dates, sorting, 25 per page; 5,000 reports within 3 second
-| FR18 | Keyword search within permitted requests | 3.5 | Done |FR18: **API verified; screens in 3.5b** | Keyword search across title, description, location and reporter; number search; wildcards taken literally
+| FR17 | Dashboard with filters for Administrator and Facility Manager | 3.5 | Done |FR17: **Verified** | 15 API tests, 21 screen tests and browser checks: filters by status, priority and dates, sorting, pages of 25; 5,000 reports within 3 seconds
+| FR18 | Keyword search within permitted requests | 3.5 | Done |FR18: **Verified** | Keyword search across title, description, location and reporter, a number finding a request, wildcards taken literally; screens tested
 | FR19 | Facility Manager sets In Progress | 3.6 | Not started |
 | FR20 | Facility Manager records action and remarks | 3.6 | Not started |
 | FR21 | Facility Manager marks Fixed | 3.7 | Not started |

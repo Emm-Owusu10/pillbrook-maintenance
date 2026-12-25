@@ -34,6 +34,13 @@ function HomeContent() {
         )}
         <h1>Welcome, {user.name}</h1>
         <p>You are signed in as {roleLabel(user.role)}.</p>
+        {can("view_all_requests") && (
+          <p>
+            <Link className="cta cta-primary" to="/dashboard">
+              Open the dashboard
+            </Link>
+          </p>
+        )}
         {can("submit_request") && (
           <p>
             <Link className="cta cta-primary" to="/requests/new">

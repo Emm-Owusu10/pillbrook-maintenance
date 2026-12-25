@@ -962,3 +962,125 @@ button.danger:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+
+/* ---- Dashboard (Step 3.5b) ---- */
+
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+
+.dashboard-filters .field {
+  margin: 0;
+}
+
+.dashboard-filters .field input[type="text"] {
+  min-width: 14rem;
+}
+
+.dashboard-filters .field input[type="date"] {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 0.75rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-table thead th {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.report-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.report-cell img,
+.report-cell .no-photo {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.request-number {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+/* On a phone each report becomes a card, so nothing needs sideways scrolling. */
+@media (max-width: 52rem) {
+  .dashboard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .dashboard-table,
+  .dashboard-table tbody,
+  .dashboard-table tr,
+  .dashboard-table th,
+  .dashboard-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .dashboard-table tr {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .dashboard-table th,
+  .dashboard-table td {
+    padding: 0.25rem 0;
+    border: 0;
+  }
+
+  .dashboard-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}

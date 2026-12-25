@@ -25,8 +25,8 @@ Order of work: Step 3.4 (notifications) is done before Step 3.2 (photos), at the
 | 3.2 | Photos: validation, metadata removal, private storage | FR13, SR7 | Done (3.2a API, 3.2b screens) |
 | 3.3 | Own requests, edit window | FR15, FR16 |Done (3.3a API, 3.3b screens)|
 | 3.4 | In-app notifications for new requests | FR24, FR27 | Done |
-| 3.5 | Dashboard with filters; search | FR17, FR18 | 3.5a done; 3.5b in progress. |
-| 3.6 | In Progress and action records | FR19, FR20 | Not started |
+| 3.5 | Dashboard with filters; search | FR17, FR18 | Done (3.5a API, 3.5b screens); 3.5c landing and header tidy-up next |
+| 3.6 | In Progress and action records | FR19, FR20 | After 3.5c (plan awaiting approval) |
 | 3.7 | Fixed, confirm or reopen, related notifications | FR21, FR22, FR25, FR26 | Not started |
 | 3.8 | Close unanswered requests | FR23 | Not started |
 | 4.1 | Summary figures | FR28 | Not started |
